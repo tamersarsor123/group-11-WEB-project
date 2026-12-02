@@ -11,6 +11,7 @@
 - `eventpilot/` – כל הקוד של האתר (זו התיקייה שמגישים כ-ZIP)
 - `WEB חלק א (2).pdf` – האפיון מחלק א'
 - `WEB חלק ב.pdf` – המסמך הנלווה לחלק ב'
+- `EventPilot-part-b.zip` – קובץ ההגשה: התיקייה `eventpilot` כ-ZIP, מהגרסה האחרונה
 ## הפעלה
 
 1. פותחים את `eventpilot/index.html` בדפדפן (לחיצה כפולה), או מפעילים אותו עם Live Server ב-VS Code.
