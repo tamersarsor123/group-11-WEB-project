@@ -42,25 +42,14 @@ const ICONS = {
   send: "M22 2 11 13 M22 2l-7 20-4-9-9-4z"
 };
 
-// יוצר אלמנט SVG של אייקון לפי השם שלו ברשימת ICONS
-function createIcon(name) {
-  const svgNamespace = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(svgNamespace, "path");
-  path.setAttribute("d", ICONS[name] || "");
-  svg.appendChild(path);
-  return svg;
-}
-
-// ממלא כל <span data-icon="..."> בעמוד באייקון המתאים
+// ממלא כל <span data-icon="..."> בעמוד באייקון המתאים, בעזרת innerHTML
 function renderIcons() {
-  document.querySelectorAll("[data-icon]").forEach(function (element) {
+  const elements = document.querySelectorAll("[data-icon]");
+  for (const element of elements) {
+    const name = element.getAttribute("data-icon");
     element.classList.add("icon");
-    element.setAttribute("aria-hidden", "true");
-    element.replaceChildren(createIcon(element.dataset.icon));
-  });
+    element.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[name] + '"></path></svg>';
+  }
 }
 
 /*
@@ -171,8 +160,7 @@ function setupHeader(user, event) {
   const nav = document.getElementById("main-nav");
   const menuButton = document.getElementById("menu-button");
   menuButton.addEventListener("click", function () {
-    const isOpen = nav.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(isOpen));
+    nav.classList.toggle("open");
   });
 
   if (event) {

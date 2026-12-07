@@ -27,13 +27,13 @@ function renderSummary() {
 function createStatusSelect(invitation) {
   const select = document.createElement("select");
   select.className = "status-select status-" + invitation.status;
-  select.setAttribute("aria-label", "סטטוס הגעה של " + invitation.contactName);
-  Object.keys(STATUS_LABELS).forEach(function (status) {
+  select.setAttribute("title", "סטטוס הגעה של " + invitation.contactName);
+  for (const status in STATUS_LABELS) {
     const option = createElement("option", "", STATUS_LABELS[status]);
     option.value = status;
     option.selected = status === invitation.status;
     select.appendChild(option);
-  });
+  }
 
   select.addEventListener("change", function () {
     showUpdateResult(invitation, updateInvitationStatus(invitation.id, select.value));
@@ -57,7 +57,7 @@ function createConfirmedCountCell(invitation) {
   input.inputMode = "numeric";
   input.value = invitation.confirmedCount;
   input.className = "table-input";
-  input.setAttribute("aria-label", "מספר המגיעים של " + invitation.contactName);
+  input.setAttribute("title", "מספר המגיעים של " + invitation.contactName);
 
   input.addEventListener("change", function () {
     if (!isWholeNumberInRange(input.value, 1, invitation.invitedCount)) {
@@ -86,20 +86,12 @@ function createLinkButtons(invitation) {
   const wrapper = createElement("div", "row-actions");
   const link = buildRsvpLink(invitation);
 
-  const copyButton = createElement("button", "button ghost small", "העתקה");
+  // מציג את הקישור האישי בהודעה בראש העמוד, כדי שהמארגן יעתיק וישלח אותו לאורח
+  const copyButton = createElement("button", "button ghost small", "הצגת קישור");
   copyButton.type = "button";
-  copyButton.setAttribute("aria-label", "העתקת הקישור של " + invitation.contactName);
+  copyButton.setAttribute("title", "הקישור האישי של " + invitation.contactName);
   copyButton.addEventListener("click", function () {
-    // בחלק מהדפדפנים אין גישה ללוח כשפותחים קובץ מקומי - אז מציגים את הקישור בהודעה
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(link).then(function () {
-        showMessage(pageMessage, "הקישור של " + invitation.contactName + " הועתק. אפשר לשלוח אותו לאורח.", "success");
-      }).catch(function () {
-        showMessage(pageMessage, "הקישור האישי: " + link, "success");
-      });
-    } else {
-      showMessage(pageMessage, "הקישור האישי: " + link, "success");
-    }
+    showMessage(pageMessage, "הקישור האישי של " + invitation.contactName + ": " + link, "success");
   });
 
   const openLink = createElement("a", "button ghost small", "פתיחה");
@@ -123,7 +115,7 @@ function createInvitationRow(invitation) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
-  deleteButton.setAttribute("aria-label", "מחיקת ההזמנה של " + invitation.contactName);
+  deleteButton.setAttribute("title", "מחיקת ההזמנה של " + invitation.contactName);
   deleteButton.addEventListener("click", function () {
     if (window.confirm("למחוק את ההזמנה של " + invitation.contactName + "?")) {
       deleteInvitation(invitation.id);

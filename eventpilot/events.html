@@ -13,12 +13,12 @@
 
   <header class="site-header">
     <a class="brand" href="events.html"><img class="brand-logo" src="img/logo.svg" alt="">EventPilot</a>
-    <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-nav">☰ תפריט</button>
-    <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
-      <a href="events.html" class="active" aria-current="page"><span data-icon="calendar"></span>האירועים שלי</a>
+    <button type="button" id="menu-button" class="menu-button">☰ תפריט</button>
+    <nav id="main-nav" class="main-nav">
+      <a href="events.html" class="active"><span data-icon="calendar"></span>האירועים שלי</a>
     </nav>
     <div class="user-area">
-      <span class="user-name"><span class="avatar" id="user-avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <span class="user-name"><span class="avatar" id="user-avatar"></span><span id="user-name"></span></span>
       <button type="button" id="logout-button" class="button small ghost">יציאה</button>
     </div>
   </header>
@@ -29,7 +29,7 @@
       <button type="button" id="new-event-button" class="button primary">+ אירוע חדש</button>
     </section>
 
-    <p id="page-message" class="message" role="status" hidden></p>
+    <p id="page-message" class="message" hidden></p>
 
     <!-- טופס יצירת אירוע - מוסתר עד שלוחצים על "אירוע חדש" -->
     <section id="new-event-section" class="card" hidden>
@@ -38,7 +38,7 @@
         <div class="field">
           <label for="event-name-input">שם האירוע</label>
           <input type="text" id="event-name-input" maxlength="60">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-type">סוג האירוע</label>
@@ -51,32 +51,32 @@
             <option>אירוע חברה</option>
             <option>אחר</option>
           </select>
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-date">תאריך האירוע</label>
           <input type="date" id="event-date">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-deadline">מועד אחרון לאישור הגעה</label>
           <input type="date" id="event-deadline">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-location">מיקום</label>
           <input type="text" id="event-location" maxlength="80">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-budget">תקציב כולל (₪)</label>
-          <input type="number" id="event-budget" min="1" step="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="event-budget" min="1" step="1">
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="event-guests">מספר משתתפים מתוכנן</label>
-          <input type="number" id="event-guests" min="1" step="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="event-guests" min="1" step="1">
+          <span class="field-error"></span>
         </div>
         <div class="form-actions">
           <button type="submit" class="button primary">שמירת האירוע</button>
@@ -85,7 +85,7 @@
       </form>
     </section>
 
-    <section aria-label="רשימת האירועים">
+    <section>
       <div id="events-list" class="cards-grid"></div>
       <p id="empty-state" class="empty-state" hidden>עדיין אין אירועים. לחצו על "אירוע חדש" כדי להתחיל.</p>
     </section>

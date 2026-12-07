@@ -18,23 +18,23 @@
 
   <main class="auth-card card">
     <!-- כפתורי מעבר בין כניסה להרשמה -->
-    <div class="tabs" role="tablist">
-      <button type="button" id="login-tab" class="tab active" role="tab" aria-selected="true" aria-controls="login-form">כניסה</button>
-      <button type="button" id="register-tab" class="tab" role="tab" aria-selected="false" aria-controls="register-form">הרשמה</button>
+    <div class="tabs">
+      <button type="button" id="login-tab" class="tab active">כניסה</button>
+      <button type="button" id="register-tab" class="tab">הרשמה</button>
     </div>
 
-    <p id="auth-message" class="message" role="alert" hidden></p>
+    <p id="auth-message" class="message" hidden></p>
 
     <form id="login-form" novalidate>
       <div class="field">
         <label for="login-email">אימייל</label>
-        <input type="email" id="login-email" autocomplete="email" dir="ltr">
-        <small class="field-error"></small>
+        <input type="email" id="login-email" dir="ltr">
+        <span class="field-error"></span>
       </div>
       <div class="field">
         <label for="login-password">סיסמה</label>
-        <input type="password" id="login-password" autocomplete="current-password" dir="ltr">
-        <small class="field-error"></small>
+        <input type="password" id="login-password" dir="ltr">
+        <span class="field-error"></span>
       </div>
       <button type="submit" class="button primary full-width">כניסה</button>
       <p class="hint">משתמש הדגמה: demo@eventpilot.com, סיסמה: Demo1234</p>
@@ -43,24 +43,24 @@
     <form id="register-form" novalidate hidden>
       <div class="field">
         <label for="register-name">שם מלא</label>
-        <input type="text" id="register-name" autocomplete="name">
-        <small class="field-error"></small>
+        <input type="text" id="register-name">
+        <span class="field-error"></span>
       </div>
       <div class="field">
         <label for="register-email">אימייל</label>
-        <input type="email" id="register-email" autocomplete="email" dir="ltr">
-        <small class="field-error"></small>
+        <input type="email" id="register-email" dir="ltr">
+        <span class="field-error"></span>
       </div>
       <div class="field">
         <label for="register-password">סיסמה</label>
-        <input type="password" id="register-password" autocomplete="new-password" dir="ltr">
-        <small class="field-error"></small>
-        <small class="hint">לפחות 8 תווים, כולל אות וספרה.</small>
+        <input type="password" id="register-password" dir="ltr">
+        <span class="field-error"></span>
+        <span class="hint">לפחות 8 תווים, כולל אות וספרה.</span>
       </div>
       <div class="field">
         <label for="register-confirm">אימות סיסמה</label>
-        <input type="password" id="register-confirm" autocomplete="new-password" dir="ltr">
-        <small class="field-error"></small>
+        <input type="password" id="register-confirm" dir="ltr">
+        <span class="field-error"></span>
       </div>
       <button type="submit" class="button primary full-width">יצירת חשבון</button>
     </form>

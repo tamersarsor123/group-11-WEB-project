@@ -71,7 +71,7 @@ function renderConfirmedList(invitations, tables) {
 function createTableVisual(table, taken) {
   const visual = createElement("button", "table-visual" + (table.capacity > 16 ? " dense" : ""));
   visual.type = "button";
-  visual.setAttribute("aria-label", table.name + ": " + taken + " מתוך " + table.capacity +
+  visual.setAttribute("title", table.name + ": " + taken + " מתוך " + table.capacity +
     " מקומות תפוסים. לחצו כדי לבחור את השולחן לשיבוץ");
 
   for (let seat = 0; seat < table.capacity; seat++) {
@@ -118,7 +118,7 @@ function createTableCard(table, invitations) {
 
     const removeButton = createElement("button", "button ghost small", "הסרה");
     removeButton.type = "button";
-    removeButton.setAttribute("aria-label", "הסרת " + invitation.contactName + " מ" + table.name);
+    removeButton.setAttribute("title", "הסרת " + invitation.contactName + " מ" + table.name);
     removeButton.addEventListener("click", function () {
       unassignInvitation(invitation.id);
       renderAll();

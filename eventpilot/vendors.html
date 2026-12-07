@@ -13,16 +13,16 @@
 
   <header class="site-header">
     <a class="brand" href="events.html"><img class="brand-logo" src="img/logo.svg" alt="">EventPilot</a>
-    <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-nav">☰ תפריט</button>
-    <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
+    <button type="button" id="menu-button" class="menu-button">☰ תפריט</button>
+    <nav id="main-nav" class="main-nav">
       <a href="events.html"><span data-icon="calendar"></span>האירועים שלי</a>
       <a href="event.html" data-event-link><span data-icon="home"></span>האירוע שלי</a>
       <a href="guests.html" data-event-link><span data-icon="users"></span>מוזמנים</a>
-      <a href="vendors.html" data-event-link class="active" aria-current="page"><span data-icon="wallet"></span>ספקים ותקציב</a>
+      <a href="vendors.html" data-event-link class="active"><span data-icon="wallet"></span>ספקים ותקציב</a>
       <a href="seating.html" data-event-link><span data-icon="table"></span>סידורי ישיבה</a>
     </nav>
     <div class="user-area">
-      <span class="user-name"><span class="avatar" id="user-avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <span class="user-name"><span class="avatar" id="user-avatar"></span><span id="user-name"></span></span>
       <button type="button" id="logout-button" class="button small ghost">יציאה</button>
     </div>
   </header>
@@ -35,9 +35,9 @@
       </div>
     </section>
 
-    <p id="page-message" class="message" role="status" hidden></p>
+    <p id="page-message" class="message" hidden></p>
 
-    <section class="card" aria-label="סיכום תקציבי">
+    <section class="card">
       <h2>סיכום תקציבי</h2>
       <div class="budget-numbers">
         <p>תקציב כולל <strong id="budget-total"></strong></p>
@@ -47,7 +47,7 @@
         <p><span id="budget-remaining-label">יתרה</span> <strong id="budget-remaining"></strong></p>
       </div>
       <!-- פס בשתי שכבות: בהירה = כל העלויות, כהה = מה שכבר שולם. מתעדכן בכל הוספה או תשלום -->
-      <div class="progress layered" role="img" id="budget-bar-label">
+      <div class="progress layered" id="budget-bar-label">
         <div id="budget-bar" class="progress-bar light"></div>
         <div id="budget-paid-bar" class="progress-bar"></div>
       </div>
@@ -55,7 +55,7 @@
         <span><span id="paid-swatch" class="legend-swatch"></span>שולם</span>
         <span><span id="cost-swatch" class="legend-swatch light"></span>עלויות (מתוכנן, או ששולם אם שולם יותר)</span>
       </p>
-      <p id="budget-alert" class="message error" role="alert" hidden></p>
+      <p id="budget-alert" class="message error" hidden></p>
     </section>
 
     <section class="card">
@@ -64,25 +64,25 @@
         <div class="field">
           <label for="vendor-name">שם הספק</label>
           <input type="text" id="vendor-name" maxlength="60">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="vendor-service">סוג השירות</label>
           <input type="text" id="vendor-service" maxlength="40" placeholder="למשל: צילום">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="vendor-planned">עלות מתוכננת (₪)</label>
-          <input type="number" id="vendor-planned" min="0" max="10000000" step="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="vendor-planned" min="0" max="10000000" step="1">
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="vendor-actual">שולם בפועל (₪)</label>
-          <input type="number" id="vendor-actual" min="0" max="10000000" step="1" value="0" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="vendor-actual" min="0" max="10000000" step="1" value="0">
+          <span class="field-error"></span>
         </div>
         <!-- תצוגה מקדימה: מתעדכנת תוך כדי הקלדה -->
-        <p id="vendor-preview" class="hint preview" aria-live="polite"></p>
+        <p id="vendor-preview" class="hint preview"></p>
         <div class="form-actions">
           <button type="submit" class="button primary">הוספת ספק</button>
         </div>
@@ -94,12 +94,12 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">ספק</th>
-            <th scope="col">שירות</th>
-            <th scope="col">עלות מתוכננת</th>
-            <th scope="col">שולם בפועל</th>
-            <th scope="col">סטטוס תשלום</th>
-            <th scope="col">פעולות</th>
+            <th>ספק</th>
+            <th>שירות</th>
+            <th>עלות מתוכננת</th>
+            <th>שולם בפועל</th>
+            <th>סטטוס תשלום</th>
+            <th>פעולות</th>
           </tr>
         </thead>
         <tbody id="vendors-body"></tbody>

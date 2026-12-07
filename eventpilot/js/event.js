@@ -62,7 +62,7 @@ function renderRsvpChart(summary) {
     ? "conic-gradient(var(--bar-green) 0 " + attendingEnd + "%, var(--amber) " + attendingEnd + "% " +
       pendingEnd + "%, var(--bar-red) " + pendingEnd + "% 100%)"
     : "var(--track)";
-  donut.setAttribute("aria-label", attending + " אישרו הגעה, " + summary.pendingInvitations +
+  donut.setAttribute("title", attending + " אישרו הגעה, " + summary.pendingInvitations +
     " טרם השיבו, " + summary.declinedInvitations + " לא מגיעים");
 
   document.getElementById("donut-total").textContent = total;
@@ -144,7 +144,7 @@ function createTaskItem(task) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
-  deleteButton.setAttribute("aria-label", "מחיקת המשימה " + task.title);
+  deleteButton.setAttribute("title", "מחיקת המשימה " + task.title);
   deleteButton.addEventListener("click", function () {
     deleteTask(task.id);
     renderTasks();

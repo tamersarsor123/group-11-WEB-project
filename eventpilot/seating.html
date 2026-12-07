@@ -13,16 +13,16 @@
 
   <header class="site-header">
     <a class="brand" href="events.html"><img class="brand-logo" src="img/logo.svg" alt="">EventPilot</a>
-    <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-nav">☰ תפריט</button>
-    <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
+    <button type="button" id="menu-button" class="menu-button">☰ תפריט</button>
+    <nav id="main-nav" class="main-nav">
       <a href="events.html"><span data-icon="calendar"></span>האירועים שלי</a>
       <a href="event.html" data-event-link><span data-icon="home"></span>האירוע שלי</a>
       <a href="guests.html" data-event-link><span data-icon="users"></span>מוזמנים</a>
       <a href="vendors.html" data-event-link><span data-icon="wallet"></span>ספקים ותקציב</a>
-      <a href="seating.html" data-event-link class="active" aria-current="page"><span data-icon="table"></span>סידורי ישיבה</a>
+      <a href="seating.html" data-event-link class="active"><span data-icon="table"></span>סידורי ישיבה</a>
     </nav>
     <div class="user-area">
-      <span class="user-name"><span class="avatar" id="user-avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <span class="user-name"><span class="avatar" id="user-avatar"></span><span id="user-name"></span></span>
       <button type="button" id="logout-button" class="button small ghost">יציאה</button>
     </div>
   </header>
@@ -36,7 +36,7 @@
       </div>
     </section>
 
-    <p id="page-message" class="message" role="status" hidden></p>
+    <p id="page-message" class="message" hidden></p>
 
     <div class="two-columns">
       <div>
@@ -46,12 +46,12 @@
             <div class="field">
               <label for="assign-invitation">הזמנה</label>
               <select id="assign-invitation"></select>
-              <small class="field-error"></small>
+              <span class="field-error"></span>
             </div>
             <div class="field">
               <label for="assign-table">שולחן</label>
               <select id="assign-table"></select>
-              <small class="field-error"></small>
+              <span class="field-error"></span>
             </div>
             <button type="submit" class="button primary full-width">שיבוץ</button>
           </form>
@@ -72,18 +72,18 @@
             <div class="field grow">
               <label for="table-name">שם השולחן</label>
               <input type="text" id="table-name" maxlength="30" placeholder="למשל: שולחן 3">
-              <small class="field-error"></small>
+              <span class="field-error"></span>
             </div>
             <div class="field narrow">
               <label for="table-capacity">מקומות</label>
-              <input type="number" id="table-capacity" min="1" max="30" step="1" inputmode="numeric">
-              <small class="field-error"></small>
+              <input type="number" id="table-capacity" min="1" max="30" step="1">
+              <span class="field-error"></span>
             </div>
             <button type="submit" class="button primary">הוספה</button>
           </form>
         </section>
 
-        <section aria-labelledby="map-title">
+        <section>
           <h2 id="map-title" class="title-with-icon"><span data-icon="table"></span>מפת השולחנות</h2>
           <p class="muted">כיסא כחול הוא מקום תפוס. לחיצה על שולחן בוחרת אותו בטופס השיבוץ.</p>
           <div id="tables-grid" class="cards-grid tables-grid"></div>

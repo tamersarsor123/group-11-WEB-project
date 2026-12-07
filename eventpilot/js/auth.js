@@ -20,8 +20,6 @@ function showForm(formName) {
   registerForm.hidden = showLogin;
   loginTab.classList.toggle("active", showLogin);
   registerTab.classList.toggle("active", !showLogin);
-  loginTab.setAttribute("aria-selected", String(showLogin));
-  registerTab.setAttribute("aria-selected", String(!showLogin));
   authMessage.hidden = true;
 }
 

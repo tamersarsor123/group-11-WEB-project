@@ -51,7 +51,7 @@ function renderBudget() {
   // הצבעים במקרא זהים לצבעי הפס (ירוק, כתום או אדום)
   matchLegendColor(document.getElementById("cost-swatch"), costBar);
   matchLegendColor(document.getElementById("paid-swatch"), paidBar);
-  document.getElementById("budget-bar-label").setAttribute("aria-label",
+  document.getElementById("budget-bar-label").setAttribute("title",
     "העלויות הן " + costPercent + "% מהתקציב, ומתוכן שולמו " + paidPercent + "% מהתקציב");
 
   const alert = document.getElementById("budget-alert");
@@ -73,7 +73,7 @@ function createActualCostInput(vendor) {
   input.step = "1";
   input.value = vendor.actualCost;
   input.className = "table-input";
-  input.setAttribute("aria-label", "סכום ששולם ל" + vendor.name);
+  input.setAttribute("title", "סכום ששולם ל" + vendor.name);
 
   input.addEventListener("change", function () {
     if (!isValidAmount(input.value)) {
@@ -119,7 +119,7 @@ function createVendorRow(vendor) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
-  deleteButton.setAttribute("aria-label", "מחיקת הספק " + vendor.name);
+  deleteButton.setAttribute("title", "מחיקת הספק " + vendor.name);
   deleteButton.addEventListener("click", function () {
     if (window.confirm("למחוק את הספק " + vendor.name + "?")) {
       deleteVendor(vendor.id);
