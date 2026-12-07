@@ -68,7 +68,6 @@ function isValidEventDate(dateText) {
 // מציג הודעת שגיאה מתחת לשדה ומסמן אותו באדום
 function showFieldError(input, message) {
   input.classList.add("invalid");
-  input.setAttribute("aria-invalid", "true");
   const errorElement = input.closest(".field").querySelector(".field-error");
   errorElement.textContent = message;
 }
@@ -76,7 +75,6 @@ function showFieldError(input, message) {
 function clearFormErrors(form) {
   form.querySelectorAll(".invalid").forEach(function (input) {
     input.classList.remove("invalid");
-    input.removeAttribute("aria-invalid");
   });
   form.querySelectorAll(".field-error").forEach(function (element) {
     element.textContent = "";

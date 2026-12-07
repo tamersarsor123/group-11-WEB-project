@@ -786,9 +786,10 @@ textarea:focus-visible {
 }
 
 label,
-legend {
+.field-label {
   font-weight: 600;
   padding: 0;
+  margin: 0;
 }
 
 input,
@@ -1216,12 +1217,13 @@ textarea.invalid {
   margin: 1rem 0;
 }
 
-.details-list dt {
+.detail-term {
+  margin: 0;
   font-weight: 600;
   color: var(--muted);
 }
 
-.details-list dd {
+.detail-value {
   margin: 0;
   overflow-wrap: anywhere;
 }

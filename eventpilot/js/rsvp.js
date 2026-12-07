@@ -89,9 +89,10 @@ function showForm() {
   }
 }
 
+// מוסיף שורה לפרטי התשובה: שם הפרט בעמודה אחת והערך שלו בעמודה השנייה
 function addDetail(list, term, value) {
-  list.appendChild(Object.assign(document.createElement("dt"), { textContent: term }));
-  list.appendChild(Object.assign(document.createElement("dd"), { textContent: value }));
+  list.appendChild(createElement("p", "detail-term", term));
+  list.appendChild(createElement("p", "detail-value", value));
 }
 
 // מציג לאורח את התוצאה אחרי שהתשובה נשמרה

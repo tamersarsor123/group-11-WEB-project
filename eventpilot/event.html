@@ -13,16 +13,16 @@
 
   <header class="site-header">
     <a class="brand" href="events.html"><img class="brand-logo" src="img/logo.svg" alt="">EventPilot</a>
-    <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-nav">☰ תפריט</button>
-    <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
+    <button type="button" id="menu-button" class="menu-button">☰ תפריט</button>
+    <nav id="main-nav" class="main-nav">
       <a href="events.html"><span data-icon="calendar"></span>האירועים שלי</a>
-      <a href="event.html" data-event-link class="active" aria-current="page"><span data-icon="home"></span>האירוע שלי</a>
+      <a href="event.html" data-event-link class="active"><span data-icon="home"></span>האירוע שלי</a>
       <a href="guests.html" data-event-link><span data-icon="users"></span>מוזמנים</a>
       <a href="vendors.html" data-event-link><span data-icon="wallet"></span>ספקים ותקציב</a>
       <a href="seating.html" data-event-link><span data-icon="table"></span>סידורי ישיבה</a>
     </nav>
     <div class="user-area">
-      <span class="user-name"><span class="avatar" id="user-avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <span class="user-name"><span class="avatar" id="user-avatar"></span><span id="user-name"></span></span>
       <button type="button" id="logout-button" class="button small ghost">יציאה</button>
     </div>
   </header>
@@ -43,7 +43,7 @@
       <p class="countdown"><strong id="countdown-number"></strong><span id="countdown-label"></span></p>
     </section>
 
-    <p id="page-message" class="message" role="status" hidden></p>
+    <p id="page-message" class="message" hidden></p>
 
     <!-- טופס עריכת פרטי האירוע - מוסתר עד שלוחצים על "עריכת פרטים" -->
     <section id="edit-event-section" class="card" hidden>
@@ -52,17 +52,17 @@
         <div class="field">
           <label for="edit-location">מיקום</label>
           <input type="text" id="edit-location" maxlength="80">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="edit-budget">תקציב כולל (₪)</label>
-          <input type="number" id="edit-budget" min="1" step="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="edit-budget" min="1" step="1">
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="edit-guests">מספר משתתפים מתוכנן</label>
-          <input type="number" id="edit-guests" min="1" step="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="edit-guests" min="1" step="1">
+          <span class="field-error"></span>
         </div>
         <div class="form-actions">
           <button type="submit" class="button primary">שמירה</button>
@@ -72,9 +72,9 @@
     </section>
 
     <!-- התראות על חריגות - נבנות ב-JavaScript לפי הנתונים -->
-    <section id="alerts" aria-label="התראות" aria-live="polite"></section>
+    <section id="alerts"></section>
 
-    <section aria-label="תמונת מצב">
+    <section>
         <div class="cards-grid stats-grid">
           <article class="card stat-card">
             <div class="stat-head">
@@ -118,10 +118,10 @@
 
     <div class="overview-grid">
       <!-- גרף עוגה של סטטוסי ההזמנות. הגרף עצמו הוא conic-gradient שנבנה ב-JavaScript -->
-      <section class="card" aria-labelledby="rsvp-chart-title">
+      <section class="card">
         <h2 id="rsvp-chart-title" class="title-with-icon"><span data-icon="check"></span>מצב אישורי ההגעה</h2>
         <div class="donut-layout">
-          <div id="rsvp-donut" class="donut" role="img">
+          <div id="rsvp-donut" class="donut">
             <p class="donut-center"><strong id="donut-total">0</strong><span>הזמנות</span></p>
           </div>
           <ul class="donut-legend">
@@ -141,12 +141,12 @@
         <div class="field grow">
           <label for="task-title">תיאור המשימה</label>
           <input type="text" id="task-title" maxlength="80">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="task-date">תאריך יעד</label>
           <input type="date" id="task-date">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <button type="submit" class="button primary">הוספת משימה</button>
       </form>

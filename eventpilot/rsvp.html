@@ -38,11 +38,11 @@
 
       <p id="closed-message" class="message warning" hidden></p>
       <p id="current-answer" class="message success" hidden></p>
-      <p id="form-message" class="message error" role="alert" hidden></p>
+      <p id="form-message" class="message error" hidden></p>
 
       <form id="rsvp-form" novalidate>
-        <fieldset class="field">
-          <legend>האם תגיעו?</legend>
+        <div class="field">
+          <p class="field-label">האם תגיעו?</p>
           <!-- כפתורי הבחירה הם כפתורי רדיו רגילים, שה-CSS מציג כאריחים גדולים -->
           <div class="choice-group answer-tiles">
             <label class="choice answer-yes">
@@ -56,27 +56,27 @@
               <span>לא מגיעים</span>
             </label>
           </div>
-          <small class="field-error"></small>
-        </fieldset>
+          <span class="field-error"></span>
+        </div>
 
         <!-- מוצג רק כשבוחרים "מגיעים" -->
         <div class="field" id="count-field" hidden>
           <label for="guest-count">כמה תגיעו?</label>
           <!-- כפתורי פלוס ומינוס סביב השדה. אפשר גם להקליד מספר ישירות -->
           <div class="stepper">
-            <button type="button" id="count-minus" class="stepper-button" aria-label="פחות משתתפים"><span data-icon="minus"></span></button>
-            <input type="number" id="guest-count" min="1" step="1" inputmode="numeric">
-            <button type="button" id="count-plus" class="stepper-button" aria-label="יותר משתתפים"><span data-icon="plus"></span></button>
+            <button type="button" id="count-minus" class="stepper-button" title="פחות משתתפים"><span data-icon="minus"></span></button>
+            <input type="number" id="guest-count" min="1" step="1">
+            <button type="button" id="count-plus" class="stepper-button" title="יותר משתתפים"><span data-icon="plus"></span></button>
           </div>
-          <small class="field-error"></small>
-          <small class="hint" id="count-hint"></small>
+          <span class="field-error"></span>
+          <span class="hint" id="count-hint"></span>
         </div>
 
         <div class="field">
           <label for="guest-note">הערה למארגן (לא חובה)</label>
           <textarea id="guest-note" rows="3" maxlength="200" placeholder="למשל: מנה צמחונית"></textarea>
-          <small class="field-error"></small>
-          <small class="hint" id="note-counter" dir="ltr">0 / 200</small>
+          <span class="field-error"></span>
+          <span class="hint" id="note-counter" dir="ltr">0 / 200</span>
         </div>
 
         <button type="submit" class="button primary full-width button-with-icon"><span data-icon="send"></span>שליחת התשובה</button>
@@ -84,11 +84,11 @@
     </section>
 
     <!-- מצב 3: התשובה נשמרה -->
-    <section id="result-section" aria-live="polite" hidden>
+    <section id="result-section" hidden>
       <span class="invite-emblem result-emblem"><span data-icon="check"></span></span>
       <h1 id="result-title"></h1>
       <p id="result-text"></p>
-      <dl id="result-details" class="details-list"></dl>
+      <div id="result-details" class="details-list"></div>
       <button type="button" id="change-answer-button" class="button ghost full-width">שינוי התשובה</button>
     </section>
   </main>

@@ -62,9 +62,23 @@ function dateFromToday(days) {
 }
 
 function toDateString(date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return date.getFullYear() + "-" + month + "-" + day;
+  return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
+}
+
+// מוסיף 0 לפני מספר חד-ספרתי, למשל 7 -> "07"
+function twoDigits(number) {
+  if (number < 10) {
+    return "0" + number;
+  }
+  return String(number);
+}
+
+// מעתיק כל שדה מ-source אל target, בעזרת לולאת for/in על שדות האובייקט
+function copyFields(target, source) {
+  for (const key in source) {
+    target[key] = source[key];
+  }
+  return target;
 }
 
 function createSeedData() {
@@ -167,7 +181,7 @@ function getEvent(eventId) {
 
 function createEvent(userId, details) {
   const db = loadDb();
-  const event = Object.assign({ id: createId(), userId: userId }, details);
+  const event = copyFields({ id: createId(), userId: userId }, details);
   db.events.push(event);
   saveDb(db);
   return success(event);
@@ -179,7 +193,7 @@ function updateEvent(eventId, details) {
   if (!event) {
     return failure("האירוע לא נמצא.");
   }
-  Object.assign(event, details);
+  copyFields(event, details);
   saveDb(db);
   return success(event);
 }
@@ -354,7 +368,7 @@ function getVendors(eventId) {
 
 function addVendor(eventId, details) {
   const db = loadDb();
-  const vendor = Object.assign({ id: createId(), eventId: eventId }, details);
+  const vendor = copyFields({ id: createId(), eventId: eventId }, details);
   db.vendors.push(vendor);
   saveDb(db);
   return success(vendor);
@@ -366,7 +380,7 @@ function updateVendor(vendorId, details) {
   if (!vendor) {
     return failure("הספק לא נמצא.");
   }
-  Object.assign(vendor, details);
+  copyFields(vendor, details);
   saveDb(db);
   return success(vendor);
 }

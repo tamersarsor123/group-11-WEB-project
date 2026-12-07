@@ -13,16 +13,16 @@
 
   <header class="site-header">
     <a class="brand" href="events.html"><img class="brand-logo" src="img/logo.svg" alt="">EventPilot</a>
-    <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-nav">☰ תפריט</button>
-    <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
+    <button type="button" id="menu-button" class="menu-button">☰ תפריט</button>
+    <nav id="main-nav" class="main-nav">
       <a href="events.html"><span data-icon="calendar"></span>האירועים שלי</a>
       <a href="event.html" data-event-link><span data-icon="home"></span>האירוע שלי</a>
-      <a href="guests.html" data-event-link class="active" aria-current="page"><span data-icon="users"></span>מוזמנים</a>
+      <a href="guests.html" data-event-link class="active"><span data-icon="users"></span>מוזמנים</a>
       <a href="vendors.html" data-event-link><span data-icon="wallet"></span>ספקים ותקציב</a>
       <a href="seating.html" data-event-link><span data-icon="table"></span>סידורי ישיבה</a>
     </nav>
     <div class="user-area">
-      <span class="user-name"><span class="avatar" id="user-avatar" aria-hidden="true"></span><span id="user-name"></span></span>
+      <span class="user-name"><span class="avatar" id="user-avatar"></span><span id="user-name"></span></span>
       <button type="button" id="logout-button" class="button small ghost">יציאה</button>
     </div>
   </header>
@@ -35,9 +35,9 @@
       </div>
     </section>
 
-    <p id="page-message" class="message" role="status" hidden></p>
+    <p id="page-message" class="message" hidden></p>
 
-    <section aria-label="סיכום מוזמנים">
+    <section>
       <div class="cards-grid stats-grid">
         <!-- tone-* צובע את הכרטיס לפי משמעות הסטטוס: ירוק תקין, כתום ממתין, אדום לא מגיע -->
         <article class="card stat-card">
@@ -78,17 +78,17 @@
         <div class="field grow">
           <label for="contact-name">שם איש הקשר</label>
           <input type="text" id="contact-name" maxlength="60">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field">
           <label for="contact-phone">טלפון</label>
           <input type="tel" id="contact-phone" placeholder="050-1234567" dir="ltr">
-          <small class="field-error"></small>
+          <span class="field-error"></span>
         </div>
         <div class="field narrow">
           <label for="invited-count">מספר מוזמנים</label>
-          <input type="number" id="invited-count" min="1" max="20" step="1" value="1" inputmode="numeric">
-          <small class="field-error"></small>
+          <input type="number" id="invited-count" min="1" max="20" step="1" value="1">
+          <span class="field-error"></span>
         </div>
         <button type="submit" class="button primary">הוספה</button>
       </form>
@@ -115,18 +115,18 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">שם</th>
-            <th scope="col">טלפון</th>
-            <th scope="col">מוזמנים</th>
-            <th scope="col">מגיעים</th>
-            <th scope="col">סטטוס</th>
-            <th scope="col">קישור אישי</th>
-            <th scope="col">פעולות</th>
+            <th>שם</th>
+            <th>טלפון</th>
+            <th>מוזמנים</th>
+            <th>מגיעים</th>
+            <th>סטטוס</th>
+            <th>קישור אישי</th>
+            <th>פעולות</th>
           </tr>
         </thead>
         <tbody id="invitations-body"></tbody>
       </table>
-      <p id="results-count" class="muted" aria-live="polite"></p>
+      <p id="results-count" class="muted"></p>
       <p id="empty-state" class="empty-state" hidden>לא נמצאו הזמנות מתאימות.</p>
     </section>
   </main>
