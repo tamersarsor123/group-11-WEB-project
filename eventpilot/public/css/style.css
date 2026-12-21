@@ -945,6 +945,11 @@ textarea.invalid {
   gap: 0.4rem;
 }
 
+/* כפתורים קצרים בטבלה (עריכה, מחיקה, פתיחה) לא נשברים באמצע מילה */
+.row-actions .button {
+  white-space: nowrap;
+}
+
 .status-select,
 .table-input {
   width: auto;
