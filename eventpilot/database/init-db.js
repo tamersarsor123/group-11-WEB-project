@@ -19,8 +19,11 @@ async function runSqlFile(connection, fileName) {
 
 async function main() {
   // מתחברים בלי לבחור בסיס נתונים, כי schema.sql יוצר אותו
+  const host = process.env.DB_HOST || "localhost";
   const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
+    host: host,
+    // ראו את ההסבר ב-server/db.js: מותר רק כשבסיס הנתונים על אותו מחשב
+    allowPublicKeyRetrieval: host === "localhost" || host === "127.0.0.1" || host === "::1",
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",

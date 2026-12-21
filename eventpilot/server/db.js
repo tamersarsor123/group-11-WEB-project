@@ -8,8 +8,20 @@
 
 const mysql = require("mysql2/promise");
 
+const host = process.env.DB_HOST || "localhost";
+
+/*
+  ב-MySQL 8 הסיסמה נבדקת בשיטה (caching_sha2_password) שדורשת מפתח מהשרת.
+  כשבסיס הנתונים נמצא על אותו מחשב (localhost) אין רשת באמצע, ולכן בטוח לקבל את המפתח.
+  לשרת מרוחק לא מאפשרים את זה - שם צריך חיבור מוצפן (TLS).
+*/
+function isLocalHost(name) {
+  return name === "localhost" || name === "127.0.0.1" || name === "::1";
+}
+
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
+  host: host,
+  allowPublicKeyRetrieval: isLocalHost(host),
   port: Number(process.env.DB_PORT) || 3306,
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
@@ -38,4 +50,4 @@ async function queryOne(sql, params) {
   return rows.length > 0 ? rows[0] : null;
 }
 
-module.exports = { pool, query, queryOne };
+module.exports = { pool, query, queryOne, isLocalHost };
