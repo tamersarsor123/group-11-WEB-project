@@ -2,8 +2,8 @@
   seating.js - עמוד "סידורי ישיבה": יצירת שולחנות ושיבוץ הזמנות לפי קיבולת
 */
 
-const currentUser = requireLogin();
-const currentEvent = currentUser ? requireEvent(currentUser) : null;
+let currentUser = null;
+let currentEvent = null;
 
 const pageMessage = document.getElementById("page-message");
 const assignForm = document.getElementById("assign-form");
@@ -12,8 +12,8 @@ const invitationSelect = document.getElementById("assign-invitation");
 const tableSelect = document.getElementById("assign-table");
 
 // מחזיר רק הזמנות שאישרו הגעה - רק אותן אפשר לשבץ
-function getConfirmedInvitations() {
-  return getInvitations(currentEvent.id).filter(function (invitation) {
+function getConfirmedInvitations(invitations) {
+  return invitations.filter(function (invitation) {
     return invitation.status === "attending";
   });
 }
@@ -96,7 +96,8 @@ function createTableVisual(table, taken) {
 }
 
 function createTableCard(table, invitations) {
-  const taken = countSeatsTaken(invitations, table.id);
+  // השרת מחשב כמה מקומות תפוסים בכל שולחן (SUM ב-SQL)
+  const taken = table.taken;
   const free = table.capacity - taken;
   const card = createElement("article", "card table-card" + (free === 0 ? " full" : ""));
 
@@ -119,10 +120,12 @@ function createTableCard(table, invitations) {
     const removeButton = createElement("button", "button ghost small", "הסרה");
     removeButton.type = "button";
     removeButton.setAttribute("title", "הסרת " + invitation.contactName + " מ" + table.name);
-    removeButton.addEventListener("click", function () {
-      unassignInvitation(invitation.id);
-      renderAll();
-      showMessage(pageMessage, invitation.contactName + " הוסרו מ" + table.name + ".", "success");
+    removeButton.addEventListener("click", async function () {
+      const result = await unassignInvitation(currentEvent.id, invitation.id);
+      if (showResult(pageMessage, result)) {
+        await renderAll();
+        showMessage(pageMessage, invitation.contactName + " הוסרו מ" + table.name + ".", "success");
+      }
     });
     item.appendChild(removeButton);
     list.appendChild(item);
@@ -131,10 +134,13 @@ function createTableCard(table, invitations) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקת השולחן");
   deleteButton.type = "button";
-  deleteButton.addEventListener("click", function () {
-    if (window.confirm("למחוק את " + table.name + "? ההזמנות שבו יחזרו למצב \"טרם שובץ\".")) {
-      deleteTable(table.id);
-      renderAll();
+  deleteButton.addEventListener("click", async function () {
+    if (!window.confirm("למחוק את " + table.name + "? ההזמנות שבו יחזרו למצב \"טרם שובץ\".")) {
+      return;
+    }
+    const result = await deleteTable(currentEvent.id, table.id);
+    if (showResult(pageMessage, result)) {
+      await renderAll();
       showMessage(pageMessage, table.name + " נמחק.", "success");
     }
   });
@@ -142,9 +148,14 @@ function createTableCard(table, invitations) {
   return card;
 }
 
-function renderAll() {
-  const invitations = getConfirmedInvitations();
-  const tables = getTables(currentEvent.id);
+// טוען מהשרת את ההזמנות ואת השולחנות, ומציג את הרשימה, המפה וטופס השיבוץ
+async function renderAll() {
+  const results = await Promise.all([getInvitations(currentEvent.id), getTables(currentEvent.id)]);
+  if (!showResult(pageMessage, results[0]) || !showResult(pageMessage, results[1])) {
+    return;
+  }
+  const invitations = getConfirmedInvitations(results[0].data);
+  const tables = results[1].data;
 
   renderConfirmedList(invitations, tables);
 
@@ -164,12 +175,12 @@ function renderAll() {
   }));
 
   fillSelect(tableSelect, "בחרו שולחן", tables.map(function (table) {
-    const free = table.capacity - countSeatsTaken(invitations, table.id);
+    const free = table.capacity - table.taken;
     return { value: table.id, text: table.name + " (" + free + " פנויים)" };
   }));
 }
 
-function handleAssign(submitEvent) {
+async function handleAssign(submitEvent) {
   submitEvent.preventDefault();
 
   // בדיקת צד לקוח: נבחרו הזמנה ושולחן
@@ -181,19 +192,22 @@ function handleAssign(submitEvent) {
     return;
   }
 
-  // הבדיקות המהותיות (קיבולת, סטטוס, שיבוץ כפול) נעשות בשכבת הנתונים, כמו שהשרת יעשה בחלק ג'
-  const result = assignInvitation(invitationSelect.value, tableSelect.value);
-  if (!result.ok) {
-    showMessage(pageMessage, result.error, "error");
+  // הבדיקות המהותיות (קיבולת, סטטוס, שיבוץ כפול) נעשות בשרת:
+  // PUT /api/events/:eventId/invitations/:id/table
+  const button = assignForm.querySelector("button[type=submit]");
+  const result = await whileSending(button, function () {
+    return assignInvitation(currentEvent.id, Number(invitationSelect.value), Number(tableSelect.value));
+  });
+  if (!showResult(pageMessage, result)) {
     return;
   }
 
-  renderAll();
+  await renderAll();
   const verb = result.data.moved ? " הועברו ל" : " שובצו ל";
   showMessage(pageMessage, result.data.invitation.contactName + verb + result.data.table.name + ".", "success");
 }
 
-function handleAddTable(submitEvent) {
+async function handleAddTable(submitEvent) {
   submitEvent.preventDefault();
   const name = document.getElementById("table-name");
   const capacity = document.getElementById("table-capacity");
@@ -206,20 +220,30 @@ function handleAddTable(submitEvent) {
     return;
   }
 
-  const result = addTable(currentEvent.id, name.value.trim(), Number(capacity.value));
+  const button = tableForm.querySelector("button[type=submit]");
+  const result = await whileSending(button, function () {
+    return addTable(currentEvent.id, name.value.trim(), Number(capacity.value));
+  });
   if (!result.ok) {
     showFieldError(name, result.error);
     return;
   }
   tableForm.reset();
-  renderAll();
+  await renderAll();
   showMessage(pageMessage, result.data.name + " נוסף.", "success");
 }
 
-if (currentEvent) {
+async function initPage() {
+  currentUser = await requireLogin();
+  currentEvent = currentUser ? await requireEvent() : null;
+  if (!currentEvent) {
+    return;
+  }
   setupHeader(currentUser, currentEvent);
-  renderAll();
+  await renderAll();
 
   assignForm.addEventListener("submit", handleAssign);
   tableForm.addEventListener("submit", handleAddTable);
 }
+
+initPage();

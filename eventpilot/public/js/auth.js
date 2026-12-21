@@ -9,9 +9,11 @@ const registerForm = document.getElementById("register-form");
 const authMessage = document.getElementById("auth-message");
 
 // משתמש שכבר מחובר עובר ישר לרשימת האירועים שלו
-if (getCurrentUser()) {
-  window.location.href = "events.html";
-}
+getCurrentUser().then(function (user) {
+  if (user) {
+    window.location.href = "events.html";
+  }
+});
 
 // מעבר בין טופס הכניסה לטופס ההרשמה
 function showForm(formName) {
@@ -29,7 +31,7 @@ function showAuthError(text) {
   authMessage.hidden = false;
 }
 
-function handleLogin(event) {
+async function handleLogin(event) {
   event.preventDefault();
   const email = document.getElementById("login-email");
   const password = document.getElementById("login-password");
@@ -42,7 +44,11 @@ function handleLogin(event) {
     return;
   }
 
-  const result = loginUser(email.value, password.value);
+  // שליחה לשרת: POST /api/auth/login
+  const button = loginForm.querySelector("button[type=submit]");
+  const result = await whileSending(button, function () {
+    return loginUser(email.value.trim(), password.value);
+  });
   if (!result.ok) {
     showAuthError(result.error);
     return;
@@ -50,7 +56,7 @@ function handleLogin(event) {
   window.location.href = "events.html";
 }
 
-function handleRegister(event) {
+async function handleRegister(event) {
   event.preventDefault();
   const name = document.getElementById("register-name");
   const email = document.getElementById("register-email");
@@ -67,7 +73,11 @@ function handleRegister(event) {
     return;
   }
 
-  const result = registerUser(name.value, email.value, password.value);
+  // שליחה לשרת: POST /api/auth/register
+  const button = registerForm.querySelector("button[type=submit]");
+  const result = await whileSending(button, function () {
+    return registerUser(name.value.trim(), email.value.trim(), password.value);
+  });
   if (!result.ok) {
     showAuthError(result.error);
     return;

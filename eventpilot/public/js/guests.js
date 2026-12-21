@@ -1,23 +1,28 @@
 /*
-  guests.js - עמוד "מוזמנים": הוספת הזמנות, חיפוש וסינון, עדכון סטטוס וקישור אישי לאורח
+  guests.js - עמוד "מוזמנים": הוספה ועריכה של הזמנות, חיפוש וסינון, עדכון סטטוס וקישור אישי לאורח
 */
 
-const currentUser = requireLogin();
-const currentEvent = currentUser ? requireEvent(currentUser) : null;
+let currentUser = null;
+let currentEvent = null;
+// כל ההזמנות של האירוע, כפי שהתקבלו מהשרת בטעינה האחרונה. החיפוש והסינון עובדים עליהן.
+let allInvitations = [];
+// ההזמנה שנערכת כרגע בטופס, או null כשהטופס במצב הוספה
+let editingInvitation = null;
 
 const pageMessage = document.getElementById("page-message");
 const invitationForm = document.getElementById("invitation-form");
 const invitationsBody = document.getElementById("invitations-body");
 const searchInput = document.getElementById("search-input");
 const statusFilter = document.getElementById("status-filter");
+const invitationSubmit = document.getElementById("invitation-submit");
+const cancelInvitationEdit = document.getElementById("cancel-invitation-edit");
 
 // בונה את הכתובת המלאה של עמוד אישור ההגעה עבור הזמנה
 function buildRsvpLink(invitation) {
   return new URL("rsvp.html?token=" + invitation.token, window.location.href).href;
 }
 
-function renderSummary() {
-  const summary = getEventSummary(currentEvent.id);
+function renderSummary(summary) {
   document.getElementById("stat-invitations").textContent = summary.invitationsCount;
   document.getElementById("stat-confirmed").textContent = summary.confirmedGuests;
   document.getElementById("stat-pending").textContent = summary.pendingInvitations;
@@ -35,8 +40,10 @@ function createStatusSelect(invitation) {
     select.appendChild(option);
   }
 
-  select.addEventListener("change", function () {
-    showUpdateResult(invitation, updateInvitationStatus(invitation.id, select.value));
+  select.addEventListener("change", async function () {
+    // PUT /api/events/:eventId/invitations/:id/status
+    const result = await updateInvitationStatus(currentEvent.id, invitation.id, select.value);
+    await showUpdateResult(invitation, result);
   });
   return select;
 }
@@ -59,20 +66,21 @@ function createConfirmedCountCell(invitation) {
   input.className = "table-input";
   input.setAttribute("title", "מספר המגיעים של " + invitation.contactName);
 
-  input.addEventListener("change", function () {
+  input.addEventListener("change", async function () {
     if (!isWholeNumberInRange(input.value, 1, invitation.invitedCount)) {
       showMessage(pageMessage, "מספר המגיעים חייב להיות מספר שלם בין 1 ל-" + invitation.invitedCount + ".", "error");
       input.value = invitation.confirmedCount;
       return;
     }
-    showUpdateResult(invitation, updateInvitationStatus(invitation.id, "attending", Number(input.value)));
+    const result = await updateInvitationStatus(currentEvent.id, invitation.id, "attending", Number(input.value));
+    await showUpdateResult(invitation, result);
   });
   return input;
 }
 
 // מציג למארגן את תוצאת העדכון הידני (סטטוס או מספר מגיעים)
-function showUpdateResult(invitation, result) {
-  renderAll();
+async function showUpdateResult(invitation, result) {
+  await renderAll();
   if (!result.ok) {
     showMessage(pageMessage, result.error, "error");
   } else if (result.data.seatingCancelled) {
@@ -116,14 +124,30 @@ function createInvitationRow(invitation) {
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
   deleteButton.setAttribute("title", "מחיקת ההזמנה של " + invitation.contactName);
-  deleteButton.addEventListener("click", function () {
-    if (window.confirm("למחוק את ההזמנה של " + invitation.contactName + "?")) {
-      deleteInvitation(invitation.id);
-      renderAll();
-      showMessage(pageMessage, "ההזמנה נמחקה.", "success");
+  deleteButton.addEventListener("click", async function () {
+    if (!window.confirm("למחוק את ההזמנה של " + invitation.contactName + "?")) {
+      return;
+    }
+    const result = await deleteInvitation(currentEvent.id, invitation.id);
+    if (showResult(pageMessage, result, "ההזמנה נמחקה.")) {
+      if (editingInvitation && editingInvitation.id === invitation.id) {
+        setFormMode(null);
+      }
+      await renderAll();
     }
   });
-  row.appendChild(createCell("פעולות", deleteButton));
+
+  const editButton = createElement("button", "button ghost small", "עריכה");
+  editButton.type = "button";
+  editButton.setAttribute("title", "עריכת ההזמנה של " + invitation.contactName);
+  editButton.addEventListener("click", function () {
+    setFormMode(invitation);
+  });
+
+  const actions = createElement("div", "row-actions");
+  actions.appendChild(editButton);
+  actions.appendChild(deleteButton);
+  row.appendChild(createCell("פעולות", actions));
   return row;
 }
 
@@ -131,7 +155,7 @@ function createInvitationRow(invitation) {
 function renderInvitations() {
   const searchText = searchInput.value.trim().toLowerCase();
   const status = statusFilter.value;
-  const all = getInvitations(currentEvent.id);
+  const all = allInvitations;
 
   const visible = all.filter(function (invitation) {
     const matchesName = invitation.contactName.toLowerCase().includes(searchText);
@@ -149,12 +173,42 @@ function renderInvitations() {
   document.getElementById("empty-state").hidden = visible.length > 0;
 }
 
-function renderAll() {
-  renderSummary();
+// טוען מהשרת את ההזמנות ואת הסיכום, ומציג אותם מחדש
+async function renderAll() {
+  const results = await Promise.all([getInvitations(currentEvent.id), getEventSummary(currentEvent.id)]);
+  if (!showResult(pageMessage, results[0]) || !showResult(pageMessage, results[1])) {
+    return;
+  }
+  allInvitations = results[0].data;
+  renderSummary(results[1].data);
   renderInvitations();
 }
 
-function handleAddInvitation(submitEvent) {
+/*
+  הטופס משמש גם להוספה וגם לעריכה.
+  invitation = null: מצב הוספה. אחרת - הטופס מתמלא בפרטי ההזמנה ונשמר כעדכון.
+*/
+function setFormMode(invitation) {
+  editingInvitation = invitation;
+  clearFormErrors(invitationForm);
+  if (invitation) {
+    document.getElementById("contact-name").value = invitation.contactName;
+    document.getElementById("contact-phone").value = invitation.phone;
+    document.getElementById("invited-count").value = invitation.invitedCount;
+    document.getElementById("invitation-form-title").textContent = "עריכת ההזמנה של " + invitation.contactName;
+    invitationSubmit.textContent = "שמירת שינויים";
+    cancelInvitationEdit.hidden = false;
+    invitationForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("contact-name").focus({ preventScroll: true });
+  } else {
+    invitationForm.reset();
+    document.getElementById("invitation-form-title").textContent = "הוספת הזמנה";
+    invitationSubmit.textContent = "הוספה";
+    cancelInvitationEdit.hidden = true;
+  }
+}
+
+async function handleSubmitInvitation(submitEvent) {
   submitEvent.preventDefault();
   const name = document.getElementById("contact-name");
   const phone = document.getElementById("contact-phone");
@@ -169,36 +223,56 @@ function handleAddInvitation(submitEvent) {
     return;
   }
 
-  const result = addInvitation(currentEvent.id, {
+  const details = {
     contactName: name.value.trim(),
     phone: phone.value.trim(),
     invitedCount: Number(count.value)
+  };
+  const isEdit = editingInvitation !== null;
+  // POST להזמנה חדשה, PUT לעדכון הזמנה קיימת
+  const result = await whileSending(invitationSubmit, function () {
+    return isEdit
+      ? updateInvitation(currentEvent.id, editingInvitation.id, details)
+      : addInvitation(currentEvent.id, details);
   });
-  if (!result.ok) {
-    showMessage(pageMessage, result.error, "error");
+  if (!showResult(pageMessage, result)) {
     return;
   }
 
-  invitationForm.reset();
-  // מנקים חיפוש וסינון כדי שההזמנה החדשה תופיע ברשימה
-  searchInput.value = "";
-  statusFilter.value = "all";
-  renderAll();
-  showMessage(pageMessage, "ההזמנה של " + result.data.contactName + " נוספה. אפשר להעתיק את הקישור האישי ולשלוח לאורח.", "success");
+  setFormMode(null);
+  if (!isEdit) {
+    // מנקים חיפוש וסינון כדי שההזמנה החדשה תופיע ברשימה
+    searchInput.value = "";
+    statusFilter.value = "all";
+  }
+  await renderAll();
+  showMessage(pageMessage, isEdit
+    ? "ההזמנה של " + result.data.contactName + " עודכנה."
+    : "ההזמנה של " + result.data.contactName + " נוספה. אפשר להעתיק את הקישור האישי ולשלוח לאורח.", "success");
 }
 
-if (currentEvent) {
+async function initPage() {
+  currentUser = await requireLogin();
+  currentEvent = currentUser ? await requireEvent() : null;
+  if (!currentEvent) {
+    return;
+  }
   setupHeader(currentUser, currentEvent);
-  renderAll();
+  await renderAll();
 
-  invitationForm.addEventListener("submit", handleAddInvitation);
+  invitationForm.addEventListener("submit", handleSubmitInvitation);
+  cancelInvitationEdit.addEventListener("click", function () {
+    setFormMode(null);
+  });
   searchInput.addEventListener("input", renderInvitations);
   statusFilter.addEventListener("change", renderInvitations);
 
-  // אם אורח ענה בלשונית אחרת, הנתונים מתעדכנים כאן בלי לרענן את העמוד
-  window.addEventListener("storage", function (storageEvent) {
-    if (storageEvent.key === DB_KEY) {
+  // אורחים עונים מהטלפון שלהם. כשחוזרים ללשונית הזו - טוענים מהשרת את התשובות העדכניות.
+  window.addEventListener("focus", function () {
+    if (!editingInvitation) {
       renderAll();
     }
   });
 }
+
+initPage();

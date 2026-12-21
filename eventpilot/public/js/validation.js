@@ -1,5 +1,8 @@
 /*
-  validation.js - בדיקות קלט משותפות לכל הטפסים
+  validation.js - בדיקות קלט משותפות לכל הטפסים (צד לקוח)
+
+  הבדיקות כאן נותנות למשתמש תגובה מיידית ליד השדה.
+  השרת בודק שוב את אותם כללים (server/validation.js), כי אפשר לעקוף את הדפדפן.
 */
 
 function isValidEmail(text) {
@@ -38,6 +41,19 @@ const MAX_AMOUNT = 10000000;
 // הבדיקה דוחה גם כתיב מדעי כמו 1e125, שהדפדפן מקבל בשדה מספר.
 function isValidAmount(text) {
   return isWholeNumberInRange(text, 0, MAX_AMOUNT);
+}
+
+// אורך מרבי להערת האורח. גם השרת בודק את אותו אורך.
+const NOTE_MAX_LENGTH = 200;
+
+// מוסיף 0 לפני מספר חד-ספרתי, למשל 7 -> "07"
+function twoDigits(number) {
+  return number < 10 ? "0" + number : String(number);
+}
+
+// תאריך בפורמט YYYY-MM-DD
+function toDateString(date) {
+  return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
 }
 
 function todayString() {

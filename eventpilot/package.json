@@ -1,0 +1,22 @@
+{
+  "name": "eventpilot",
+  "version": "3.0.0",
+  "description": "EventPilot - ניהול אירועים, מוזמנים, ספקים וסידורי ישיבה (פרויקט WEB, קבוצה 11)",
+  "main": "server/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "db:init": "node database/init-db.js",
+    "test": "node tests/api-tests.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.5"
+  }
+}

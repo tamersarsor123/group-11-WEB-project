@@ -2,7 +2,7 @@
   events.js - עמוד "האירועים שלי": רשימת האירועים של המשתמש ויצירת אירוע חדש
 */
 
-const currentUser = requireLogin();
+let currentUser = null;
 
 const eventsList = document.getElementById("events-list");
 const emptyState = document.getElementById("empty-state");
@@ -11,8 +11,9 @@ const eventForm = document.getElementById("event-form");
 const pageMessage = document.getElementById("page-message");
 
 // בונה כרטיס אחד של אירוע
+// השרת מחזיר כל אירוע יחד עם הסיכום שלו (event.summary)
 function createEventCard(event) {
-  const summary = getEventSummary(event.id);
+  const summary = event.summary;
   const card = createElement("article", "card event-card");
 
   card.appendChild(createElement("span", "badge neutral", event.type));
@@ -34,12 +35,15 @@ function createEventCard(event) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
-  deleteButton.addEventListener("click", function () {
+  deleteButton.addEventListener("click", async function () {
     const approved = window.confirm("למחוק את האירוע \"" + event.name + "\" וכל הנתונים שלו?");
-    if (approved) {
-      deleteEvent(event.id);
-      renderEvents();
-      showMessage(pageMessage, "האירוע נמחק.", "success");
+    if (!approved) {
+      return;
+    }
+    // DELETE /api/events/:id - השרת מוחק גם את כל ההזמנות, הספקים, השולחנות והמשימות
+    const result = await deleteEvent(event.id);
+    if (showResult(pageMessage, result, "האירוע נמחק.")) {
+      await renderEvents();
     }
   });
   actions.appendChild(deleteButton);
@@ -48,8 +52,13 @@ function createEventCard(event) {
   return card;
 }
 
-function renderEvents() {
-  const events = getEventsOfUser(currentUser.id);
+async function renderEvents() {
+  // GET /api/events - השרת מחזיר רק את האירועים של המשתמש המחובר
+  const result = await getEvents();
+  if (!showResult(pageMessage, result)) {
+    return;
+  }
+  const events = result.data;
   eventsList.innerHTML = "";
   events.forEach(function (event) {
     eventsList.appendChild(createEventCard(event));
@@ -68,7 +77,7 @@ function toggleEventForm(show) {
   }
 }
 
-function handleCreateEvent(submitEvent) {
+async function handleCreateEvent(submitEvent) {
   submitEvent.preventDefault();
   const name = document.getElementById("event-name-input");
   const type = document.getElementById("event-type");
@@ -93,24 +102,35 @@ function handleCreateEvent(submitEvent) {
     return;
   }
 
-  const result = createEvent(currentUser.id, {
-    name: name.value.trim(),
-    type: type.value,
-    date: date.value,
-    rsvpDeadline: deadline.value,
-    location: place.value.trim(),
-    budget: Number(budget.value),
-    plannedGuests: Number(guests.value)
+  // POST /api/events - השרת בודק שוב את כל השדות ושומר בבסיס הנתונים
+  const button = eventForm.querySelector("button[type=submit]");
+  const result = await whileSending(button, function () {
+    return createEvent({
+      name: name.value.trim(),
+      type: type.value,
+      date: date.value,
+      rsvpDeadline: deadline.value,
+      location: place.value.trim(),
+      budget: Number(budget.value),
+      plannedGuests: Number(guests.value)
+    });
   });
+  if (!showResult(pageMessage, result)) {
+    return;
+  }
 
   toggleEventForm(false);
-  renderEvents();
+  await renderEvents();
   showMessage(pageMessage, "האירוע \"" + result.data.name + "\" נוצר בהצלחה.", "success");
 }
 
-if (currentUser) {
+async function initPage() {
+  currentUser = await requireLogin();
+  if (!currentUser) {
+    return;
+  }
   setupHeader(currentUser, null);
-  renderEvents();
+  await renderEvents();
 
   // לוח השנה בדפדפן מציע רק תאריכים בטווח המותר
   ["event-date", "event-deadline"].forEach(function (id) {
@@ -127,3 +147,5 @@ if (currentUser) {
   });
   eventForm.addEventListener("submit", handleCreateEvent);
 }
+
+initPage();

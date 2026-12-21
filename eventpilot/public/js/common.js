@@ -119,9 +119,9 @@ function hideMessage(element) {
   element.textContent = "";
 }
 
-// אם אין משתמש מחובר - חוזרים לעמוד הכניסה
-function requireLogin() {
-  const user = getCurrentUser();
+// אם אין משתמש מחובר - חוזרים לעמוד הכניסה. מחזיר את המשתמש, או null.
+async function requireLogin() {
+  const user = await getCurrentUser();
   if (!user) {
     window.location.href = "index.html";
     return null;
@@ -130,16 +130,45 @@ function requireLogin() {
 }
 
 /*
-  טוען את האירוע לפי הפרמטר event שבכתובת.
-  בודק שהאירוע שייך למשתמש המחובר - כך מארגן אחד לא יכול לראות אירוע של מארגן אחר.
+  טוען מהשרת את האירוע לפי הפרמטר event שבכתובת.
+  השרת מחזיר את האירוע רק אם הוא שייך למשתמש המחובר - כך מארגן אחד לא יכול לראות אירוע של מארגן אחר.
 */
-function requireEvent(user) {
-  const event = getEvent(getUrlParam("event"));
-  if (!event || event.userId !== user.id) {
+async function requireEvent() {
+  const eventId = getUrlParam("event");
+  const result = eventId ? await getEvent(eventId) : null;
+  if (!result || !result.ok) {
     window.location.href = "events.html";
     return null;
   }
-  return event;
+  return result.data;
+}
+
+/*
+  מציג את תוצאת הפעולה מהשרת: הודעת שגיאה אם נכשלה, או הודעת הצלחה.
+  מחזיר true אם הפעולה הצליחה.
+*/
+function showResult(element, result, successText) {
+  if (!result.ok) {
+    showMessage(element, result.error, "error");
+    return false;
+  }
+  if (successText) {
+    showMessage(element, successText, "success");
+  }
+  return true;
+}
+
+/*
+  בזמן שבקשה לשרת בדרך - הכפתור מושבת, כדי שלחיצה כפולה לא תשלח את הטופס פעמיים.
+  action היא פונקציה async. מחזיר את מה שהיא מחזירה.
+*/
+async function whileSending(button, action) {
+  button.disabled = true;
+  try {
+    return await action();
+  } finally {
+    button.disabled = false;
+  }
 }
 
 // מגדיר את הכותרת העליונה: שם המשתמש, כפתור יציאה, תפריט נייד וקישורי האירוע
@@ -152,8 +181,8 @@ function setupHeader(user, event) {
   document.getElementById("user-name").textContent = user.name;
   document.getElementById("user-avatar").textContent = getInitials(user.name);
 
-  document.getElementById("logout-button").addEventListener("click", function () {
-    logoutUser();
+  document.getElementById("logout-button").addEventListener("click", async function () {
+    await logoutUser();
     window.location.href = "index.html";
   });
 

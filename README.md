@@ -2,38 +2,18 @@
 
 אפליקציית Web לניהול אירועים: מוזמנים ואישורי הגעה בקישור אישי, ספקים ותקציב, וסידורי ישיבה.
 
-**🌐 האתר באוויר:** https://tamersarsor123.github.io/group-11-WEB-project/eventpilot/
-
-(הנתונים נשמרים בדפדפן של כל משתמש בנפרד, לכן כל אחד רואה את נתוני ההדגמה שלו.)
+מחלק ג' האפליקציה כוללת שרת Node.js + Express ובסיס נתונים MySQL, ולכן מריצים אותה מקומית.
+הוראות ההתקנה וההפעלה: [`eventpilot/README.md`](eventpilot/README.md).
 
 ## מה יש במאגר
 
-- `eventpilot/` – כל הקוד של האתר (זו התיקייה שמגישים כ-ZIP)
+- `eventpilot/` – כל הקוד: צד לקוח (`public`), צד שרת (`server`) ובסיס נתונים (`database`). זו התיקייה שמגישים כ-ZIP, בלי `node_modules` ו-`.env`
 - `WEB חלק א (2).pdf` – האפיון מחלק א'
 - `WEB חלק ב.pdf` – המסמך הנלווה לחלק ב'
 - `EventPilot-part-b.zip` – קובץ ההגשה: התיקייה `eventpilot` כ-ZIP, מהגרסה האחרונה
 ## הפעלה
 
-1. פותחים את `eventpilot/index.html` בדפדפן (לחיצה כפולה), או מפעילים אותו עם Live Server ב-VS Code.
-2. נכנסים עם משתמש ההדגמה: `demo@eventpilot.com` / `Demo1234`.
-3. איפוס לנתוני ההדגמה: F12 > Application > Local Storage > מחיקה.
-
-## מבנה התיקייה eventpilot
-
-| קובץ | תפקיד |
-|---|---|
-| `index.html` | כניסה והרשמה |
-| `events.html` | האירועים שלי |
-| `event.html` | האירוע שלי: פרטים, סיכום ומשימות |
-| `guests.html` | מוזמנים |
-| `vendors.html` | ספקים ותקציב |
-| `seating.html` | סידורי ישיבה ומפת שולחנות |
-| `rsvp.html` | אישור הגעה לאורח (נפתח מהקישור האישי) |
-| `css/style.css` | כל העיצוב |
-| `js/storage.js` | שכבת הנתונים (מדמה שרת בעזרת localStorage) |
-| `js/validation.js` | בדיקות קלט משותפות |
-| `js/common.js` | ניווט, אייקונים והודעות |
-| `js/<עמוד>.js` | הקוד של כל עמוד |
+ראו [`eventpilot/README.md`](eventpilot/README.md): התקנת Node.js ו-MySQL, `npm install`, `npm run db:init`, `npm start`.
 
 ## עבודה משותפת
 
