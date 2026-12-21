@@ -1,0 +1,3 @@
+node_modules/
+eventpilot/node_modules/
+eventpilot/server/db.config.js

@@ -2,7 +2,7 @@
   events.js - עמוד "האירועים שלי": רשימת האירועים של המשתמש ויצירת אירוע חדש
 */
 
-const currentUser = requireLogin();
+let currentUser = null;
 
 const eventsList = document.getElementById("events-list");
 const emptyState = document.getElementById("empty-state");
@@ -10,9 +10,9 @@ const newEventSection = document.getElementById("new-event-section");
 const eventForm = document.getElementById("event-form");
 const pageMessage = document.getElementById("page-message");
 
-// בונה כרטיס אחד של אירוע
+// בונה כרטיס אחד של אירוע. event.summary מגיע מהשרת יחד עם האירוע.
 function createEventCard(event) {
-  const summary = getEventSummary(event.id);
+  const summary = event.summary;
   const card = createElement("article", "card event-card");
 
   card.appendChild(createElement("span", "badge neutral", event.type));
@@ -34,13 +34,18 @@ function createEventCard(event) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
-  deleteButton.addEventListener("click", function () {
+  deleteButton.addEventListener("click", async function () {
     const approved = window.confirm("למחוק את האירוע \"" + event.name + "\" וכל הנתונים שלו?");
-    if (approved) {
-      deleteEvent(event.id);
-      renderEvents();
-      showMessage(pageMessage, "האירוע נמחק.", "success");
+    if (!approved) {
+      return;
     }
+    const result = await deleteEvent(event.id);
+    if (!result.ok) {
+      showMessage(pageMessage, result.error, "error");
+      return;
+    }
+    await renderEvents();
+    showMessage(pageMessage, "האירוע נמחק.", "success");
   });
   actions.appendChild(deleteButton);
   card.appendChild(actions);
@@ -48,8 +53,13 @@ function createEventCard(event) {
   return card;
 }
 
-function renderEvents() {
-  const events = getEventsOfUser(currentUser.id);
+async function renderEvents() {
+  const result = await getEventsOfUser();
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+    return;
+  }
+  const events = result.data;
   eventsList.innerHTML = "";
   events.forEach(function (event) {
     eventsList.appendChild(createEventCard(event));
@@ -68,7 +78,7 @@ function toggleEventForm(show) {
   }
 }
 
-function handleCreateEvent(submitEvent) {
+async function handleCreateEvent(submitEvent) {
   submitEvent.preventDefault();
   const name = document.getElementById("event-name-input");
   const type = document.getElementById("event-type");
@@ -93,7 +103,8 @@ function handleCreateEvent(submitEvent) {
     return;
   }
 
-  const result = createEvent(currentUser.id, {
+  setFormBusy(eventForm, true);
+  const result = await createEvent({
     name: name.value.trim(),
     type: type.value,
     date: date.value,
@@ -102,15 +113,24 @@ function handleCreateEvent(submitEvent) {
     budget: Number(budget.value),
     plannedGuests: Number(guests.value)
   });
+  setFormBusy(eventForm, false);
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+    return;
+  }
 
   toggleEventForm(false);
-  renderEvents();
+  await renderEvents();
   showMessage(pageMessage, "האירוע \"" + result.data.name + "\" נוצר בהצלחה.", "success");
 }
 
-if (currentUser) {
+async function startPage() {
+  currentUser = await requireLogin();
+  if (!currentUser) {
+    return;
+  }
   setupHeader(currentUser, null);
-  renderEvents();
+  await renderEvents();
 
   // לוח השנה בדפדפן מציע רק תאריכים בטווח המותר
   ["event-date", "event-deadline"].forEach(function (id) {
@@ -127,3 +147,5 @@ if (currentUser) {
   });
   eventForm.addEventListener("submit", handleCreateEvent);
 }
+
+startPage();

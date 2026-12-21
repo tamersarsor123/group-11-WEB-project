@@ -2,21 +2,14 @@
   seating.js - עמוד "סידורי ישיבה": יצירת שולחנות ושיבוץ הזמנות לפי קיבולת
 */
 
-const currentUser = requireLogin();
-const currentEvent = currentUser ? requireEvent(currentUser) : null;
+let currentUser = null;
+let currentEvent = null;
 
 const pageMessage = document.getElementById("page-message");
 const assignForm = document.getElementById("assign-form");
 const tableForm = document.getElementById("table-form");
 const invitationSelect = document.getElementById("assign-invitation");
 const tableSelect = document.getElementById("assign-table");
-
-// מחזיר רק הזמנות שאישרו הגעה - רק אותן אפשר לשבץ
-function getConfirmedInvitations() {
-  return getInvitations(currentEvent.id).filter(function (invitation) {
-    return invitation.status === "attending";
-  });
-}
 
 function fillSelect(select, placeholder, options) {
   select.innerHTML = "";
@@ -68,14 +61,14 @@ function renderConfirmedList(invitations, tables) {
   הכיסאות הראשונים, לפי מספר המקומות התפוסים, נצבעים ככיסאות תפוסים.
   לחיצה על השולחן בוחרת אותו בטופס השיבוץ.
 */
-function createTableVisual(table, taken) {
+function createTableVisual(table) {
   const visual = createElement("button", "table-visual" + (table.capacity > 16 ? " dense" : ""));
   visual.type = "button";
-  visual.setAttribute("title", table.name + ": " + taken + " מתוך " + table.capacity +
+  visual.setAttribute("title", table.name + ": " + table.taken + " מתוך " + table.capacity +
     " מקומות תפוסים. לחצו כדי לבחור את השולחן לשיבוץ");
 
   for (let seat = 0; seat < table.capacity; seat++) {
-    const chair = createElement("span", seat < taken ? "chair taken" : "chair");
+    const chair = createElement("span", seat < table.taken ? "chair taken" : "chair");
     chair.style.setProperty("--angle", (360 / table.capacity) * seat + "deg");
     visual.appendChild(chair);
   }
@@ -83,7 +76,7 @@ function createTableVisual(table, taken) {
   const top = createElement("span", "table-top");
   top.appendChild(createElement("strong", "", table.name));
   // dir="ltr" כדי שהשבר יוצג "4 / 10" ולא יתהפך בגלל כיוון העברית
-  const numbers = createElement("span", "", taken + " / " + table.capacity);
+  const numbers = createElement("span", "", table.taken + " / " + table.capacity);
   numbers.dir = "ltr";
   top.appendChild(numbers);
   visual.appendChild(top);
@@ -95,9 +88,9 @@ function createTableVisual(table, taken) {
   return visual;
 }
 
+// table.taken (מקומות תפוסים) מחושב בשרת, בתת-שאילתת SUM על ההזמנות ששובצו לשולחן
 function createTableCard(table, invitations) {
-  const taken = countSeatsTaken(invitations, table.id);
-  const free = table.capacity - taken;
+  const free = table.capacity - table.taken;
   const card = createElement("article", "card table-card" + (free === 0 ? " full" : ""));
 
   const header = createElement("div", "table-card-header");
@@ -105,8 +98,8 @@ function createTableCard(table, invitations) {
   header.appendChild(createElement("span", free === 0 ? "badge danger" : "badge neutral",
     free === 0 ? "מלא" : free + " מקומות פנויים"));
   card.appendChild(header);
-  card.appendChild(createTableVisual(table, taken));
-  card.appendChild(createElement("p", "muted", taken + " מתוך " + table.capacity + " מקומות תפוסים"));
+  card.appendChild(createTableVisual(table));
+  card.appendChild(createElement("p", "muted", table.taken + " מתוך " + table.capacity + " מקומות תפוסים"));
 
   const list = createElement("ul", "plain-list");
   invitations.forEach(function (invitation) {
@@ -119,10 +112,14 @@ function createTableCard(table, invitations) {
     const removeButton = createElement("button", "button ghost small", "הסרה");
     removeButton.type = "button";
     removeButton.setAttribute("title", "הסרת " + invitation.contactName + " מ" + table.name);
-    removeButton.addEventListener("click", function () {
-      unassignInvitation(invitation.id);
-      renderAll();
-      showMessage(pageMessage, invitation.contactName + " הוסרו מ" + table.name + ".", "success");
+    removeButton.addEventListener("click", async function () {
+      const result = await unassignInvitation(invitation.id);
+      await renderAll();
+      if (result.ok) {
+        showMessage(pageMessage, invitation.contactName + " הוסרו מ" + table.name + ".", "success");
+      } else {
+        showMessage(pageMessage, result.error, "error");
+      }
     });
     item.appendChild(removeButton);
     list.appendChild(item);
@@ -131,20 +128,32 @@ function createTableCard(table, invitations) {
 
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקת השולחן");
   deleteButton.type = "button";
-  deleteButton.addEventListener("click", function () {
-    if (window.confirm("למחוק את " + table.name + "? ההזמנות שבו יחזרו למצב \"טרם שובץ\".")) {
-      deleteTable(table.id);
-      renderAll();
+  deleteButton.addEventListener("click", async function () {
+    if (!window.confirm("למחוק את " + table.name + "? ההזמנות שבו יחזרו למצב \"טרם שובץ\".")) {
+      return;
+    }
+    const result = await deleteTable(table.id);
+    await renderAll();
+    if (result.ok) {
       showMessage(pageMessage, table.name + " נמחק.", "success");
+    } else {
+      showMessage(pageMessage, result.error, "error");
     }
   });
   card.appendChild(deleteButton);
   return card;
 }
 
-function renderAll() {
-  const invitations = getConfirmedInvitations();
-  const tables = getTables(currentEvent.id);
+async function renderAll() {
+  // רק הזמנות שאישרו הגעה - רק אותן אפשר לשבץ
+  const invitationsResult = await getInvitations(currentEvent.id, "", "attending");
+  const tablesResult = await getTables(currentEvent.id);
+  if (!invitationsResult.ok || !tablesResult.ok) {
+    showMessage(pageMessage, invitationsResult.error || tablesResult.error, "error");
+    return;
+  }
+  const invitations = invitationsResult.data;
+  const tables = tablesResult.data;
 
   renderConfirmedList(invitations, tables);
 
@@ -164,12 +173,11 @@ function renderAll() {
   }));
 
   fillSelect(tableSelect, "בחרו שולחן", tables.map(function (table) {
-    const free = table.capacity - countSeatsTaken(invitations, table.id);
-    return { value: table.id, text: table.name + " (" + free + " פנויים)" };
+    return { value: table.id, text: table.name + " (" + (table.capacity - table.taken) + " פנויים)" };
   }));
 }
 
-function handleAssign(submitEvent) {
+async function handleAssign(submitEvent) {
   submitEvent.preventDefault();
 
   // בדיקת צד לקוח: נבחרו הזמנה ושולחן
@@ -181,19 +189,21 @@ function handleAssign(submitEvent) {
     return;
   }
 
-  // הבדיקות המהותיות (קיבולת, סטטוס, שיבוץ כפול) נעשות בשכבת הנתונים, כמו שהשרת יעשה בחלק ג'
-  const result = assignInvitation(invitationSelect.value, tableSelect.value);
+  // הבדיקות המהותיות (קיבולת, סטטוס, שיבוץ כפול) נעשות בשרת, שמחזיר הודעה אם השיבוץ נדחה
+  setFormBusy(assignForm, true);
+  const result = await assignInvitation(invitationSelect.value, Number(tableSelect.value));
+  setFormBusy(assignForm, false);
   if (!result.ok) {
     showMessage(pageMessage, result.error, "error");
     return;
   }
 
-  renderAll();
+  await renderAll();
   const verb = result.data.moved ? " הועברו ל" : " שובצו ל";
   showMessage(pageMessage, result.data.invitation.contactName + verb + result.data.table.name + ".", "success");
 }
 
-function handleAddTable(submitEvent) {
+async function handleAddTable(submitEvent) {
   submitEvent.preventDefault();
   const name = document.getElementById("table-name");
   const capacity = document.getElementById("table-capacity");
@@ -206,20 +216,32 @@ function handleAddTable(submitEvent) {
     return;
   }
 
-  const result = addTable(currentEvent.id, name.value.trim(), Number(capacity.value));
+  setFormBusy(tableForm, true);
+  const result = await addTable(currentEvent.id, name.value.trim(), Number(capacity.value));
+  setFormBusy(tableForm, false);
   if (!result.ok) {
     showFieldError(name, result.error);
     return;
   }
   tableForm.reset();
-  renderAll();
+  await renderAll();
   showMessage(pageMessage, result.data.name + " נוסף.", "success");
 }
 
-if (currentEvent) {
+async function startPage() {
+  currentUser = await requireLogin();
+  if (!currentUser) {
+    return;
+  }
+  currentEvent = await requireEvent();
+  if (!currentEvent) {
+    return;
+  }
   setupHeader(currentUser, currentEvent);
-  renderAll();
+  await renderAll();
 
   assignForm.addEventListener("submit", handleAssign);
   tableForm.addEventListener("submit", handleAddTable);
 }
+
+startPage();

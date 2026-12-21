@@ -2,42 +2,42 @@
 
 אפליקציית Web לניהול אירועים: מוזמנים ואישורי הגעה בקישור אישי, ספקים ותקציב, וסידורי ישיבה.
 
-**🌐 האתר באוויר:** https://tamersarsor123.github.io/group-11-WEB-project/eventpilot/
-
-(הנתונים נשמרים בדפדפן של כל משתמש בנפרד, לכן כל אחד רואה את נתוני ההדגמה שלו.)
+**חלק ג':** צד שרת ב-Node.js ו-Express, ובסיס נתונים MySQL. האתר רץ עכשיו מהשרת (`npm start`), ולא כקבצים סטטיים. לכן הקישור הישן ל-GitHub Pages כבר לא מציג גרסה שעובדת.
 
 ## מה יש במאגר
 
-- `eventpilot/` – כל הקוד של האתר (זו התיקייה שמגישים כ-ZIP)
+- `eventpilot/` – כל הפרויקט (זו התיקייה שמגישים כ-ZIP): צד לקוח, צד שרת וקובצי בסיס הנתונים
 - `WEB חלק א (2).pdf` – האפיון מחלק א'
 - `WEB חלק ב.pdf` – המסמך הנלווה לחלק ב'
-- `EventPilot-part-b.zip` – קובץ ההגשה: התיקייה `eventpilot` כ-ZIP, מהגרסה האחרונה
+- `EventPilot-part-b.zip` – קובץ ההגשה של חלק ב'
+
 ## הפעלה
 
-1. פותחים את `eventpilot/index.html` בדפדפן (לחיצה כפולה), או מפעילים אותו עם Live Server ב-VS Code.
-2. נכנסים עם משתמש ההדגמה: `demo@eventpilot.com` / `Demo1234`.
-3. איפוס לנתוני ההדגמה: F12 > Application > Local Storage > מחיקה.
+ההוראות המלאות נמצאות ב-[`eventpilot/README.txt`](eventpilot/README.txt). בקצרה, מתוך התיקייה `eventpilot`:
+
+1. `npm install`
+2. מעתיקים את `server/db.config.example.js` ל-`server/db.config.js`, וכותבים בו את הסיסמה של MySQL.
+3. `npm run setup-db` – בונה את בסיס הנתונים וטוען נתוני הדגמה.
+4. `npm start` – ואז גולשים אל http://localhost:3000
+5. משתמש הדגמה: `demo@eventpilot.com` / `Demo1234`
 
 ## מבנה התיקייה eventpilot
 
-| קובץ | תפקיד |
+| תיקייה / קובץ | תפקיד |
 |---|---|
-| `index.html` | כניסה והרשמה |
-| `events.html` | האירועים שלי |
-| `event.html` | האירוע שלי: פרטים, סיכום ומשימות |
-| `guests.html` | מוזמנים |
-| `vendors.html` | ספקים ותקציב |
-| `seating.html` | סידורי ישיבה ומפת שולחנות |
-| `rsvp.html` | אישור הגעה לאורח (נפתח מהקישור האישי) |
-| `css/style.css` | כל העיצוב |
-| `js/storage.js` | שכבת הנתונים (מדמה שרת בעזרת localStorage) |
-| `js/validation.js` | בדיקות קלט משותפות |
-| `js/common.js` | ניווט, אייקונים והודעות |
-| `js/<עמוד>.js` | הקוד של כל עמוד |
+| `server/app.js` | שרת Express: מגיש את `public/`, מגדיר את כל ה-Routes ומטפל בשגיאות |
+| `server/crud/` | הפונקציות של ה-Routes, קובץ לכל נושא (משתמשים, אירועים, הזמנות, אישור הגעה, ספקים, משימות, שולחנות) |
+| `server/db.js`, `server/db.config.example.js` | החיבור ל-MySQL |
+| `server/auth.js` | הצפנת סיסמאות ובדיקת התחברות |
+| `server/validation.js` | בדיקות קלט בצד השרת |
+| `database/schema.sql` | יצירת בסיס הנתונים והטבלאות |
+| `database/seed.sql` | נתוני הדגמה |
+| `public/` | צד הלקוח מחלק ב': שבעה עמודי HTML, `css/style.css`, ו-`js/` |
+| `public/js/api.js` | כל הקריאות לשרת (`fetch`), במקום `storage.js` מחלק ב' |
 
 ## עבודה משותפת
 
-- לפני שמתחילים לעבוד: `git pull`.
+- לפני שמתחילים לעבוד: `git pull`, ואם `package.json` השתנה גם `npm install`.
 - אחרי שינוי: `git add`, `git commit` עם הסבר קצר, ואז `git push`.
+- הקובץ `server/db.config.js` (עם הסיסמה) לא עולה ל-GitHub. לכל אחד יש עותק משלו.
 - לא מחלצים קובצי ZIP ישנים לתוך התיקייה. הגרסה העדכנית היא תמיד זו שב-GitHub.
-- קובץ ה-ZIP להגשה נבנה מהתיקייה `eventpilot` בגרסה העדכנית ב-GitHub.

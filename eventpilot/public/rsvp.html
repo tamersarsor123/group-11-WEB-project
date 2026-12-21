@@ -19,10 +19,15 @@
 
   <main class="auth-card card invitation">
 
+    <!-- בזמן שההזמנה נטענת מהשרת -->
+    <section id="loading-section">
+      <p class="muted">טוענים את ההזמנה...</p>
+    </section>
+
     <!-- מצב 1: הקישור לא תקף -->
     <section id="invalid-section" hidden>
-      <h1>הקישור אינו תקף</h1>
-      <p>לא מצאנו הזמנה שמתאימה לקישור הזה. בדקו שהעתקתם את הקישור במלואו, או בקשו מהמארגן קישור חדש.</p>
+      <h1 id="invalid-title">הקישור אינו תקף</h1>
+      <p id="invalid-text">לא מצאנו הזמנה שמתאימה לקישור הזה. בדקו שהעתקתם את הקישור במלואו, או בקשו מהמארגן קישור חדש.</p>
     </section>
 
     <!-- מצב 2: טופס אישור ההגעה -->
@@ -97,7 +102,7 @@
     <p>EventPilot · פרויקט בקורס בניית מערכות מבוססות Web</p>
   </footer>
 
-  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/validation.js"></script>
   <script src="js/common.js"></script>
   <script src="js/rsvp.js"></script>

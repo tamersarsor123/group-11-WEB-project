@@ -2,13 +2,17 @@
   event.js - עמוד "האירוע שלי": תמונת מצב, התראות, עריכת פרטים ומשימות
 */
 
-const currentUser = requireLogin();
-let currentEvent = currentUser ? requireEvent(currentUser) : null;
+let currentUser = null;
+let currentEvent = null;
+// המשימה שעורכים עכשיו בטופס, או null כשהטופס מוסיף משימה חדשה
+let editingTask = null;
 
 const pageMessage = document.getElementById("page-message");
 const alertsArea = document.getElementById("alerts");
 const tasksList = document.getElementById("tasks-list");
 const taskForm = document.getElementById("task-form");
+const taskSubmit = document.getElementById("task-submit");
+const cancelTaskEdit = document.getElementById("cancel-task-edit");
 const editSection = document.getElementById("edit-event-section");
 const editForm = document.getElementById("edit-event-form");
 
@@ -71,16 +75,21 @@ function renderRsvpChart(summary) {
   document.getElementById("legend-declined").textContent = summary.declinedInvitations;
 }
 
-// מעדכן את כרטיסי הסיכום ואת ההתראות לפי הנתונים העדכניים
-function renderSummary() {
-  const summary = getEventSummary(currentEvent.id);
+// מעדכן את כרטיסי הסיכום ואת ההתראות לפי תמונת המצב שהשרת חישב
+async function renderSummary() {
+  const result = await getEventSummary(currentEvent.id);
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+    return;
+  }
+  const summary = result.data;
 
   // משתתפים: כמה אישרו מתוך המתוכנן. מעבר למתוכנן - הפס אדום
   document.getElementById("stat-confirmed").textContent = summary.confirmedGuests;
   document.getElementById("stat-confirmed-note").textContent =
-    "אישרו מתוך " + currentEvent.plannedGuests + " מתוכננים · " +
+    "אישרו מתוך " + summary.plannedGuests + " מתוכננים · " +
     summary.pendingInvitations + " הזמנות טרם השיבו";
-  setProgress(document.getElementById("stat-guests-bar"), summary.confirmedGuests, currentEvent.plannedGuests, false);
+  setProgress(document.getElementById("stat-guests-bar"), summary.confirmedGuests, summary.plannedGuests, false);
 
   // תקציב: העלויות המתוכננות מתוך התקציב. קרוב לתקציב - כתום, חריגה - אדום
   document.getElementById("stat-planned").textContent = formatMoney(summary.totalCost);
@@ -89,12 +98,8 @@ function renderSummary() {
   setProgress(document.getElementById("stat-budget-bar"), summary.totalCost, summary.budget, true);
   setProgress(document.getElementById("stat-paid-bar"), summary.actualCost, summary.budget, true);
 
-  const vendors = getVendors(currentEvent.id);
-  const paidVendors = vendors.filter(function (vendor) {
-    return vendor.paymentStatus === "paid" || vendor.paymentStatus === "overpaid";
-  }).length;
-  document.getElementById("stat-vendors").textContent = vendors.length;
-  document.getElementById("stat-vendors-note").textContent = paidVendors + " שולמו במלואם";
+  document.getElementById("stat-vendors").textContent = summary.vendorsCount;
+  document.getElementById("stat-vendors-note").textContent = summary.paidVendors + " שולמו במלואם";
 
   document.getElementById("stat-seated").textContent = summary.seatedGuests + " / " + summary.confirmedGuests;
 
@@ -108,7 +113,7 @@ function renderSummary() {
   if (summary.overCapacity) {
     alertsArea.appendChild(createElement("p", "message warning",
       "מספר המאשרים (" + summary.confirmedGuests + ") גבוה ממספר המשתתפים המתוכנן (" +
-      currentEvent.plannedGuests + ")."));
+      summary.plannedGuests + ")."));
   }
   // אורח הגדיל את מספר המגיעים והשולחן שלו כבר לא הספיק - השיבוץ בוטל
   if (summary.reseatNeeded > 0) {
@@ -122,17 +127,30 @@ function renderSummary() {
   }
 }
 
+// אחרי כל שינוי במשימות: רשימת המשימות ותמונת המצב (מספר המשימות הפתוחות) מתעדכנות
+async function refreshTasksAndSummary() {
+  await renderTasks();
+  await renderSummary();
+}
+
+// שולח לשרת שינוי במשימה (סימון "בוצע") ומציג שגיאה אם השרת דחה אותו
+async function saveTaskChange(task, details) {
+  const result = await updateTask(task.id, details);
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+  }
+  await refreshTasksAndSummary();
+}
+
 function createTaskItem(task) {
   const item = createElement("li", task.done ? "task done" : "task");
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.id = "task-" + task.id;
-  checkbox.checked = task.done;
+  checkbox.checked = Boolean(task.done);
   checkbox.addEventListener("change", function () {
-    toggleTask(task.id);
-    renderTasks();
-    renderSummary();
+    saveTaskChange(task, { title: task.title, dueDate: task.dueDate, done: checkbox.checked });
   });
 
   const label = createElement("label", "task-title", task.title);
@@ -142,31 +160,43 @@ function createTaskItem(task) {
   const date = createElement("span", isLate ? "badge danger" : "badge neutral",
     (isLate ? "באיחור · " : "") + formatDate(task.dueDate));
 
+  const editButton = createElement("button", "button ghost small", "עריכה");
+  editButton.type = "button";
+  editButton.setAttribute("title", "עריכת המשימה " + task.title);
+  editButton.addEventListener("click", function () {
+    startTaskEdit(task);
+  });
+
   const deleteButton = createElement("button", "button ghost small danger-text", "מחיקה");
   deleteButton.type = "button";
   deleteButton.setAttribute("title", "מחיקת המשימה " + task.title);
-  deleteButton.addEventListener("click", function () {
-    deleteTask(task.id);
-    renderTasks();
-    renderSummary();
+  deleteButton.addEventListener("click", async function () {
+    const result = await deleteTask(task.id);
+    if (!result.ok) {
+      showMessage(pageMessage, result.error, "error");
+    }
+    if (editingTask && editingTask.id === task.id) {
+      stopTaskEdit();
+    }
+    await refreshTasksAndSummary();
   });
 
   item.appendChild(checkbox);
   item.appendChild(label);
   item.appendChild(date);
+  item.appendChild(editButton);
   item.appendChild(deleteButton);
   return item;
 }
 
-function renderTasks() {
-  const tasks = getTasks(currentEvent.id);
-  // משימות פתוחות קודם, ובתוך כל קבוצה לפי תאריך יעד
-  tasks.sort(function (a, b) {
-    if (a.done !== b.done) {
-      return a.done ? 1 : -1;
-    }
-    return a.dueDate.localeCompare(b.dueDate);
-  });
+// השרת מחזיר את המשימות כבר ממוינות: פתוחות קודם, ובתוך כל קבוצה לפי תאריך יעד
+async function renderTasks() {
+  const result = await getTasks(currentEvent.id);
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+    return;
+  }
+  const tasks = result.data;
 
   tasksList.innerHTML = "";
   tasks.forEach(function (task) {
@@ -180,29 +210,63 @@ function renderTasks() {
   progress.hidden = tasks.length === 0;
 }
 
-function handleAddTask(submitEvent) {
+/*
+  עריכת משימה: אותו טופס משמש גם להוספה וגם לעריכה.
+  בלחיצה על "עריכה" הטופס מתמלא בפרטי המשימה, והכפתור הופך ל"שמירת שינויים".
+*/
+function startTaskEdit(task) {
+  editingTask = task;
+  clearFormErrors(taskForm);
+  document.getElementById("task-title").value = task.title;
+  document.getElementById("task-date").value = task.dueDate;
+  taskSubmit.textContent = "שמירת שינויים";
+  cancelTaskEdit.hidden = false;
+  document.getElementById("task-title").focus();
+}
+
+function stopTaskEdit() {
+  editingTask = null;
+  taskForm.reset();
+  clearFormErrors(taskForm);
+  taskSubmit.textContent = "הוספת משימה";
+  cancelTaskEdit.hidden = true;
+}
+
+async function handleTaskSubmit(submitEvent) {
   submitEvent.preventDefault();
   const title = document.getElementById("task-title");
   const date = document.getElementById("task-date");
 
+  // בעריכה מותר להשאיר תאריך שכבר עבר (משימה באיחור), אבל לא לבחור תאריך חדש בעבר
+  const keepsOldDate = editingTask !== null && date.value === editingTask.dueDate;
   const valid = runChecks(taskForm, [
     { input: title, valid: title.value.trim().length >= 2, message: "יש להזין תיאור משימה (לפחות 2 תווים)." },
-    { input: date, valid: isTodayOrFuture(date.value), message: "יש לבחור תאריך יעד שאינו בעבר." },
+    { input: date, valid: keepsOldDate || isTodayOrFuture(date.value), message: "יש לבחור תאריך יעד שאינו בעבר." },
     { input: date, valid: date.value <= currentEvent.date, message: "תאריך היעד חייב להיות עד תאריך האירוע." }
   ]);
   if (!valid) {
     return;
   }
 
-  const result = addTask(currentEvent.id, title.value.trim(), date.value);
+  setFormBusy(taskForm, true);
+  let result;
+  if (editingTask) {
+    result = await updateTask(editingTask.id, {
+      title: title.value.trim(), dueDate: date.value, done: Boolean(editingTask.done)
+    });
+  } else {
+    result = await addTask(currentEvent.id, title.value.trim(), date.value);
+  }
+  setFormBusy(taskForm, false);
   if (!result.ok) {
     showFieldError(title, result.error);
     return;
   }
-  taskForm.reset();
-  renderTasks();
-  renderSummary();
-  showMessage(pageMessage, "המשימה נוספה.", "success");
+
+  const message = editingTask ? "המשימה עודכנה." : "המשימה נוספה.";
+  stopTaskEdit();
+  await refreshTasksAndSummary();
+  showMessage(pageMessage, message, "success");
 }
 
 function toggleEditForm(show) {
@@ -215,7 +279,7 @@ function toggleEditForm(show) {
   }
 }
 
-function handleEditEvent(submitEvent) {
+async function handleEditEvent(submitEvent) {
   submitEvent.preventDefault();
   const place = document.getElementById("edit-location");
   const budget = document.getElementById("edit-budget");
@@ -230,25 +294,40 @@ function handleEditEvent(submitEvent) {
     return;
   }
 
-  const result = updateEvent(currentEvent.id, {
+  setFormBusy(editForm, true);
+  const result = await updateEvent(currentEvent.id, {
     location: place.value.trim(),
     budget: Number(budget.value),
     plannedGuests: Number(guests.value)
   });
+  setFormBusy(editForm, false);
+  if (!result.ok) {
+    showMessage(pageMessage, result.error, "error");
+    return;
+  }
   currentEvent = result.data;
   toggleEditForm(false);
   renderEventDetails();
-  renderSummary();
+  await renderSummary();
   showMessage(pageMessage, "פרטי האירוע עודכנו.", "success");
 }
 
-if (currentEvent) {
+async function startPage() {
+  currentUser = await requireLogin();
+  if (!currentUser) {
+    return;
+  }
+  currentEvent = await requireEvent();
+  if (!currentEvent) {
+    return;
+  }
   setupHeader(currentUser, currentEvent);
   renderEventDetails();
-  renderSummary();
-  renderTasks();
+  await renderSummary();
+  await renderTasks();
 
-  taskForm.addEventListener("submit", handleAddTask);
+  taskForm.addEventListener("submit", handleTaskSubmit);
+  cancelTaskEdit.addEventListener("click", stopTaskEdit);
   editForm.addEventListener("submit", handleEditEvent);
   document.getElementById("edit-event-button").addEventListener("click", function () {
     toggleEditForm(editSection.hidden);
@@ -257,3 +336,5 @@ if (currentEvent) {
     toggleEditForm(false);
   });
 }
+
+startPage();

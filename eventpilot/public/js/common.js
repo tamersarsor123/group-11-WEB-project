@@ -119,9 +119,14 @@ function hideMessage(element) {
   element.textContent = "";
 }
 
+// משבית את כפתור השליחה עד שהשרת עונה, כדי שלחיצה כפולה לא תשלח את הטופס פעמיים
+function setFormBusy(form, busy) {
+  form.querySelector("button[type=submit]").disabled = busy;
+}
+
 // אם אין משתמש מחובר - חוזרים לעמוד הכניסה
-function requireLogin() {
-  const user = getCurrentUser();
+async function requireLogin() {
+  const user = await getCurrentUser();
   if (!user) {
     window.location.href = "index.html";
     return null;
@@ -130,16 +135,22 @@ function requireLogin() {
 }
 
 /*
-  טוען את האירוע לפי הפרמטר event שבכתובת.
-  בודק שהאירוע שייך למשתמש המחובר - כך מארגן אחד לא יכול לראות אירוע של מארגן אחר.
+  טוען מהשרת את האירוע לפי הפרמטר event שבכתובת.
+  השרת מחזיר את האירוע רק אם הוא שייך למשתמש המחובר, כך שמארגן אחד לא יכול
+  לראות אירוע של מארגן אחר, גם אם ישנה את המספר בכתובת. אחרת חוזרים לרשימת האירועים.
 */
-function requireEvent(user) {
-  const event = getEvent(getUrlParam("event"));
-  if (!event || event.userId !== user.id) {
+async function requireEvent() {
+  const eventId = getUrlParam("event");
+  if (!eventId) {
     window.location.href = "events.html";
     return null;
   }
-  return event;
+  const result = await getEvent(eventId);
+  if (!result.ok) {
+    window.location.href = "events.html";
+    return null;
+  }
+  return result.data;
 }
 
 // מגדיר את הכותרת העליונה: שם המשתמש, כפתור יציאה, תפריט נייד וקישורי האירוע
@@ -152,8 +163,8 @@ function setupHeader(user, event) {
   document.getElementById("user-name").textContent = user.name;
   document.getElementById("user-avatar").textContent = getInitials(user.name);
 
-  document.getElementById("logout-button").addEventListener("click", function () {
-    logoutUser();
+  document.getElementById("logout-button").addEventListener("click", async function () {
+    await logoutUser();
     window.location.href = "index.html";
   });
 
