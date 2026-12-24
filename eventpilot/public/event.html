@@ -148,7 +148,8 @@
           <input type="date" id="task-date">
           <span class="field-error"></span>
         </div>
-        <button type="submit" class="button primary">הוספת משימה</button>
+        <button type="submit" id="task-submit" class="button primary">הוספת משימה</button>
+        <button type="button" id="cancel-task-edit" class="button ghost" hidden>ביטול</button>
       </form>
       <ul id="tasks-list" class="task-list"></ul>
       <p id="tasks-empty" class="empty-state" hidden>אין משימות עדיין.</p>
@@ -160,7 +161,7 @@
     <p>EventPilot · פרויקט בקורס בניית מערכות מבוססות Web</p>
   </footer>
 
-  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/validation.js"></script>
   <script src="js/common.js"></script>
   <script src="js/event.js"></script>

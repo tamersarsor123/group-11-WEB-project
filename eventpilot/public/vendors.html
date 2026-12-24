@@ -59,7 +59,7 @@
     </section>
 
     <section class="card">
-      <h2>הוספת ספק</h2>
+      <h2 id="vendor-form-title">הוספת ספק</h2>
       <form id="vendor-form" class="form-grid" novalidate>
         <div class="field">
           <label for="vendor-name">שם הספק</label>
@@ -84,7 +84,8 @@
         <!-- תצוגה מקדימה: מתעדכנת תוך כדי הקלדה -->
         <p id="vendor-preview" class="hint preview"></p>
         <div class="form-actions">
-          <button type="submit" class="button primary">הוספת ספק</button>
+          <button type="submit" id="vendor-submit" class="button primary">הוספת ספק</button>
+          <button type="button" id="cancel-vendor-edit" class="button ghost" hidden>ביטול</button>
         </div>
       </form>
     </section>
@@ -112,7 +113,7 @@
     <p>EventPilot · פרויקט בקורס בניית מערכות מבוססות Web</p>
   </footer>
 
-  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/validation.js"></script>
   <script src="js/common.js"></script>
   <script src="js/vendors.js"></script>

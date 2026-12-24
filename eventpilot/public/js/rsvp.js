@@ -2,13 +2,14 @@
   rsvp.js - עמוד אישור הגעה לאורח (השירות המרכזי של האפליקציה)
 
   האורח מגיע לעמוד דרך קישור אישי:  rsvp.html?token=XXXX
-  אין צורך בהרשמה או בהתחברות. התשובה נשמרת ומעדכנת את נתוני האירוע אצל המארגן.
+  אין צורך בהרשמה או בהתחברות. התשובה נשלחת לשרת, נשמרת ב-MySQL ומעדכנת את נתוני האירוע אצל המארגן.
 */
 
-// NOTE_MAX_LENGTH מוגדר ב-storage.js, כי גם ה"שרת" בודק את אורך ההערה
+// NOTE_MAX_LENGTH מוגדר ב-validation.js. השרת בודק את אותו אורך שוב.
 
 const token = getUrlParam("token");
 
+const loadingSection = document.getElementById("loading-section");
 const invalidSection = document.getElementById("invalid-section");
 const formSection = document.getElementById("form-section");
 const resultSection = document.getElementById("result-section");
@@ -21,9 +22,9 @@ const countInput = document.getElementById("guest-count");
 const noteInput = document.getElementById("guest-note");
 const noteCounter = document.getElementById("note-counter");
 
-// ההזמנה והאירוע של האורח. נשארים null אם הקישור לא תקף.
-let invitation = token ? getInvitationByToken(token) : null;
-let guestEvent = invitation ? getEvent(invitation.eventId) : null;
+// ההזמנה והאירוע של האורח, כפי שהשרת החזיר אותם
+let invitation = null;
+let guestEvent = null;
 
 function isDeadlinePassed() {
   return guestEvent.rsvpDeadline < todayString();
@@ -95,7 +96,7 @@ function addDetail(list, term, value) {
   list.appendChild(createElement("p", "detail-value", value));
 }
 
-// מציג לאורח את התוצאה אחרי שהתשובה נשמרה
+// מציג לאורח את התוצאה אחרי שהשרת שמר את התשובה
 function showResult() {
   formSection.hidden = true;
   resultSection.hidden = false;
@@ -124,10 +125,10 @@ function showResult() {
 /*
   טיפול בשליחת הטופס:
   1. בדיקות קלט בדפדפן (נבחרה תשובה, כמות בטווח, אורך ההערה)
-  2. שליחה לשכבת הנתונים (מדמה את השרת), שבודקת שוב ושומרת
-  3. הצגת התוצאה או הודעת שגיאה
+  2. שליחה לשרת בבקשת PUT /api/rsvp/:token. השרת בודק שוב ושומר ב-MySQL
+  3. הצגת התוצאה, או הודעת השגיאה שהשרת החזיר
 */
-function handleSubmit(submitEvent) {
+async function handleSubmit(submitEvent) {
   submitEvent.preventDefault();
   formMessage.hidden = true;
 
@@ -152,7 +153,9 @@ function handleSubmit(submitEvent) {
 
   const status = answerYes.checked ? "attending" : "declined";
   const count = answerYes.checked ? Number(countInput.value) : 0;
-  const result = submitRsvp(token, status, count, note);
+  setFormBusy(rsvpForm, true);
+  const result = await submitRsvp(token, status, count, note);
+  setFormBusy(rsvpForm, false);
 
   if (!result.ok) {
     formMessage.textContent = result.error;
@@ -161,12 +164,27 @@ function handleSubmit(submitEvent) {
   }
 
   invitation = result.data.invitation;
+  guestEvent = result.data.event;
   showResult();
 }
 
-if (!invitation || !guestEvent) {
-  invalidSection.hidden = false;
-} else {
+// טוען מהשרת את ההזמנה לפי ה-token שבקישור
+async function startPage() {
+  const result = token ? await getRsvp(token) : { ok: false, status: 404 };
+  loadingSection.hidden = true;
+
+  if (!result.ok) {
+    invalidSection.hidden = false;
+    // קישור שלא קיים מקבל את ההודעה הרגילה. תקלה אחרת (למשל השרת כבוי) מוצגת כמו שהיא.
+    if (result.status !== 404) {
+      document.getElementById("invalid-title").textContent = "לא הצלחנו לטעון את ההזמנה";
+      document.getElementById("invalid-text").textContent = result.error;
+    }
+    return;
+  }
+
+  invitation = result.data.invitation;
+  guestEvent = result.data.event;
   showForm();
 
   answerYes.addEventListener("change", updateCountVisibility);
@@ -177,3 +195,5 @@ if (!invitation || !guestEvent) {
   rsvpForm.addEventListener("submit", handleSubmit);
   document.getElementById("change-answer-button").addEventListener("click", showForm);
 }
+
+startPage();

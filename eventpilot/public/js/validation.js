@@ -1,6 +1,24 @@
 /*
-  validation.js - בדיקות קלט משותפות לכל הטפסים
+  validation.js - בדיקות קלט משותפות לכל הטפסים בדפדפן
+  הבדיקות כאן נותנות למשתמש תשובה מיידית ליד השדה.
+  השרת בודק שוב את אותם כללים (server/validation.js), כי אי אפשר לסמוך רק על הדפדפן.
 */
+
+// אורך מרבי להערת האורח בטופס אישור ההגעה
+const NOTE_MAX_LENGTH = 200;
+
+// מוסיף 0 לפני מספר חד-ספרתי, למשל 7 -> "07"
+function twoDigits(number) {
+  if (number < 10) {
+    return "0" + number;
+  }
+  return String(number);
+}
+
+// תאריך בפורמט YYYY-MM-DD, כמו בשדה תאריך של HTML
+function toDateString(date) {
+  return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
+}
 
 function isValidEmail(text) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text.trim());
