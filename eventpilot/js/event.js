@@ -194,7 +194,11 @@ function handleAddTask(submitEvent) {
     return;
   }
 
-  addTask(currentEvent.id, title.value.trim(), date.value);
+  const result = addTask(currentEvent.id, title.value.trim(), date.value);
+  if (!result.ok) {
+    showFieldError(title, result.error);
+    return;
+  }
   taskForm.reset();
   renderTasks();
   renderSummary();

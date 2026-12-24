@@ -401,7 +401,14 @@ function getTasks(eventId) {
 
 function addTask(eventId, title, dueDate) {
   const db = loadDb();
-  const task = { id: createId(), eventId: eventId, title: title, dueDate: dueDate, done: false };
+  // אין שתי משימות פתוחות עם אותו שם באותו אירוע (משימה שהושלמה לא חוסמת)
+  const duplicate = db.tasks.some(function (task) {
+    return task.eventId === eventId && task.title === title && !task.done;
+  });
+  if (duplicate) {
+    return failure("כבר יש משימה פתוחה בשם הזה.");
+  }
+  const task ={ id: createId(), eventId: eventId, title: title, dueDate: dueDate, done: false };
   db.tasks.push(task);
   saveDb(db);
   return success(task);
