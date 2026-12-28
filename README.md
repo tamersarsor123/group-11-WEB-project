@@ -10,6 +10,7 @@
 - `WEB חלק א (2).pdf` – האפיון מחלק א'
 - `WEB חלק ב.pdf` – המסמך הנלווה לחלק ב'
 - `WEB חלק ג.pdf` – המסמך הנלווה לחלק ג': מבנה, טבלת Routes, בסיס הנתונים, ארבע הבדיקות, זרימת המידע והתקלה
+- `EventPilot-part-c.zip` – קובץ ההגשה של חלק ג': התיקייה `eventpilot` מ-`main`, בלי `node_modules` ובלי `server/db.config.js`
 - `EventPilot-part-b.zip` – קובץ ההגשה של חלק ב'
 - חלק ב' כפי שהוגש (לפני השרת) שמור גם בתג [`part-b`](https://github.com/tamersarsor123/group-11-WEB-project/tree/part-b). כדי לראות אותו במחשב: `git checkout part-b`, ובסיום חוזרים עם `git checkout main`.
 
