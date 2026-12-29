@@ -72,7 +72,7 @@ async function handleRegister(event) {
     return;
   }
 
-  // השרת בודק שוב, שומר את המשתמש עם סיסמה מוצפנת, ומחבר אותו מיד
+  // השרת בודק שוב, שומר את המשתמש עם hash של הסיסמה (לא את הסיסמה עצמה), ומחבר אותו מיד
   setFormBusy(registerForm, true);
   const result = await registerUser(name.value.trim(), email.value.trim(), password.value);
   setFormBusy(registerForm, false);
