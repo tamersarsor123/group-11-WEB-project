@@ -36,7 +36,7 @@ server/                   צד השרת
   app.js                  שרת Express: קבצים סטטיים, כל ה-Routes, טיפול בשגיאות
   db.js                   החיבור ל-MySQL (mysql2)
   db.config.example.js    תבנית לפרטי ההתחברות (מעתיקים ל-db.config.js)
-  auth.js                 הצפנת סיסמאות ובדיקת התחברות (middleware בשם requireLogin)
+  auth.js                 גיבוב סיסמאות (hash) ובדיקת התחברות (middleware בשם requireLogin)
   validation.js           בדיקות קלט בצד השרת
   crud/                   הפונקציות של כל Route, קובץ לכל נושא:
                           users, events, invitations, rsvp, vendors, tasks, tables

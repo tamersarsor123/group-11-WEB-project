@@ -34,7 +34,7 @@ function isStrongPassword(text) {
   return text.length >= 8 && /[A-Za-z֐-׿]/.test(text) && /\d/.test(text);
 }
 
-// שם: לפחות 2 תווים, בלי ספרות בלבד
+// שם: לפחות 2 תווים, ולא רק ספרות
 function isValidName(text) {
   const clean = text.trim();
   return clean.length >= 2 && !/^\d+$/.test(clean);

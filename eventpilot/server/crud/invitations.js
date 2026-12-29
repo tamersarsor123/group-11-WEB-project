@@ -35,7 +35,7 @@ async function findOwnedInvitation(invitationId, userId) {
   return rows[0] || null;
 }
 
-// אותו מספר מגיעים בדיוק כמו בדפדפן: מספר שלם בין 1 למספר המוזמנים בהזמנה
+// אותה בדיקה כמו בדפדפן: מספר המגיעים הוא מספר שלם בין 1 למספר המוזמנים בהזמנה
 function isCountInRange(invitation, count) {
   return check.isWholeNumberInRange(count, 1, invitation.invitedCount);
 }

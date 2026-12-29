@@ -51,7 +51,7 @@ async function buildSummary(event) {
     [event.id]
   );
 
-  // העלות של ספק היא הגבוה מבין העלות המתוכננת לסכום ששולם (GREATEST),
+  // העלות של ספק היא הגבוה מבין שני הסכומים: העלות המתוכננת או הסכום ששולם (GREATEST),
   // כי אם שילמו יותר מהמתוכנן, התשלום הוא העלות בפועל
   const [vendorRows] = await sql.query(
     "SELECT COUNT(*) AS vendorsCount, " +

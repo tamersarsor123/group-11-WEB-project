@@ -3,7 +3,7 @@
 USE eventpilot;
 
 -- משתמש הדגמה: demo@eventpilot.com / Demo1234
--- הסיסמה שמורה מוצפנת: salt ואחריו hash של scrypt, כמו שהשרת שומר בהרשמה.
+-- הסיסמה שמורה כ-hash: salt ואחריו hash של scrypt, כמו שהשרת שומר בהרשמה.
 INSERT INTO users (id, name, email, password_hash) VALUES
   (1, 'דנה לוי', 'demo@eventpilot.com',
    '09a832d99239b1bcb5b738fbafdc8bd4:b0ea3cd6b5cc24365cee21bd4d8e601d451fb216023467fde468c2b280f14c1c191f518de2bae96206888debfc404f06505b09287bfc9eabae2db029b3bf14cd');

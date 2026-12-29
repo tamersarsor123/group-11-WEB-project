@@ -6,7 +6,7 @@ DROP DATABASE IF EXISTS eventpilot;
 CREATE DATABASE eventpilot CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE eventpilot;
 
--- משתמשים (מארגני אירועים). הסיסמה נשמרת מוצפנת (salt:hash), לא כטקסט רגיל.
+-- משתמשים (מארגני אירועים). הסיסמה לא נשמרת כטקסט רגיל, אלא כ-hash חד-כיווני (salt:hash).
 CREATE TABLE users (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(60) NOT NULL,
